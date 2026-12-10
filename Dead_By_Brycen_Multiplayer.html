@@ -27,7 +27,7 @@ canvas{image-rendering:pixelated;display:block;background:#000;touch-action:none
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="mpj"><div class="mpbox"><div>ENTER ROOM CODE</div><input id="mpcode" maxlength="5" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="-----"><div class="mprow"><button id="mpgo">JOIN</button><button id="mpno">CANCEL</button></div><div id="mpmsg"></div></div></div>
-<div id="tp"><div>TEST ROOM</div><button id="tpPal">PALLET</button><button id="tpWin">RESET WINDOW</button><button id="tpHurt">INJURE DUMMY</button><span id="tpInfo"></span><button id="tpExit">EXIT</button></div>
+<div id="tp"><div>TEST ROOM</div><button id="tpPal">PALLET</button><button id="tpWin">RESET WINDOW</button><button id="tpHurt">INJURE DUMMY</button><span id="tpInfo"></span><button id="tpKill">SPAWN KILLER</button><button id="tpDespawn">DESPAWN KILLER</button><button id="tpExit">EXIT</button></div>
 <div id="rot">Rotate your phone sideways<br>to play</div>
 <div id="tc"><div id="joyzone"></div><div id="jbase"><div id="jknob"></div></div>
 <div id="btns"><div class="b" id="bAct">ACT</div><div class="b" id="bHit">HIT</div><div class="b" id="bTrap">TRAP</div></div></div>
@@ -42,32 +42,72 @@ const atl=new Image();atl.src=ATLAS;
 
 /* =================== MAP =================== */
 const T=48,MW=64,MH=48,NT=MW*MH,D4=[[1,0],[-1,0],[0,1],[0,-1]];
-const TPL={
- BUILD:["####.####","#.......#","#.......#","W.......P","#.......#","#.......#","####W####"],
- LWALL:["#......","#......","W......","#......","P......","#......","#......"],
- TWALL:["#########","....#....","....#....","....P....","....#....","....W....","....#...."],
- LONG:["####W######"],
- VLONG:["#","#","#","#","W","#","#","#","P","#","#"],
- PILL:["##","##"],
- ROCK:["r.r","...","r.r"]};
-const PLACE=[
- ['BUILD',27,19],['BUILD',9,5],['BUILD',46,5,1],['BUILD',9,36,0,1],['BUILD',46,36,1,1],
- ['LWALL',21,6],['LWALL',36,6,1],['LWALL',21,35,0,1],['LWALL',36,35,1,1],
- ['TWALL',12,19],['TWALL',43,19,1],
- ['LONG',28,13],['LONG',28,32],['VLONG',6,16],['VLONG',57,20,0,1],
- ['PILL',24,28],['PILL',38,27],['PILL',16,29],['PILL',47,29],['PILL',30,9],
- ['ROCK',14,13],['ROCK',50,14],['ROCK',14,31],['ROCK',50,31],['ROCK',31,3],['ROCK',31,43]];
-const GEN_AT=[[12,14],[51,15],[30,7],[9,27],[54,27],[30,40],[14,44],[50,44]];
-const HOOK_AT=[[24,23],[38,23],[20,30],[44,30],[30,17],[11,23],[53,24],[30,37]];
-const TRAP_AT=[[20,10],[44,10],[8,24],[56,24],[26,26],[38,26],[22,40],[44,40],[31,33]];
+const TPL={PILL:["##","##"],ROCK:["r.r","...","r.r"]};
+/* ---- loop templates (from the sketches): # wall, W window, P pallet, . open. Each appears at most once per map. ---- */
+const LOOPS={
+ SHACK:["###W###","#.....#","#.....#","#.....P","......#","#.....#","#######"],
+ JUNGLE:["..####.....","..........#",".#W####...#",".#........#",".#..#.....#",".#..#....#.",".#..#....#.",".#..#....#.","....#####P."],
+ CAR:["#####.....","#...#.....","#...#.####","#...#.#..#","#...#P#..#","#...#.#..#","#####.####"],
+ TANDL:["#.........","#.........","#W#######.","#.........","#........#","#........#","#........#","..######W#"],
+ WALL4:["#..#..#.#","#..#..#.#","#..#..#.#","#..#..#.#","#..#....#","#..W....#","#..#..#.#","#..#..#.#","#..#..#.#","#..#..#.#","#..#..P.#"],
+ ELL:["#........","#........","#........","#........","P........","#########"],
+ BROKEN:["#####.#########","....#.#.......#","....#.#.......#","....#P#.......#","...............","#..............","#..............","#..............","####..........."],
+ STUMP:["###....","###....","###....","P......","#......","#......","#......","#######"],
+ HAMMER:["#######","#######","..###..","..###..","...P...","...#...","...#...","...#...","...#...","...#..."]};
+/* edge-only piece: hugs the map border, up to 6 per map */
+const EDGE=["..#","..#","..#","..#","#W#","#.#","#..","#..","#..","#.."];
 const SURV_AT=[[5,5],[58,5],[5,42],[58,42]],KILL_AT=[31,28];
+let GEN_AT=[],HOOK_AT=[],TRAP_AT=[],mapSeed=0,mapInfo={};
 let grid=[],cross=[],seen=new Uint8Array(NT),gens=[],hooks=[],traps=[],loopObjs=[],mapConflicts=0;
-function stamp(name,x0,y0,fh,fv){const rows=TPL[name].slice();if(fv)rows.reverse();
- rows.forEach((r,j)=>{if(fh)r=r.split('').reverse().join('');for(let i=0;i<r.length;i++){const c=r[i];if(c===' ')continue;const x=x0+i,y=y0+j;
-  if(x<1||y<1||x>=MW-1||y>=MH-1||grid[y][x]!=='.')mapConflicts++;else grid[y][x]=c;}});}
-function buildMap(){
- mapConflicts=0;winVaults={};grid=[];for(let y=0;y<MH;y++){const r=[];for(let x=0;x<MW;x++)r.push(x===0||y===0||x===MW-1||y===MH-1?'#':'.');grid.push(r);}
- PLACE.forEach(p=>stamp(p[0],p[1],p[2],p[3],p[4]));
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const sshuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function orient(rows,tr,fh,fv){const w=Math.max(...rows.map(s=>s.length));let r=rows.map(s=>s.padEnd(w,'.').split(''));
+  if(tr){const n=[];for(let x=0;x<w;x++){const row=[];for(let y=0;y<r.length;y++)row.push(r[y][x]);n.push(row);}r=n;}
+  if(fv)r=r.slice().reverse();if(fh)r=r.map(a=>a.slice().reverse());return r.map(a=>a.join(''));}
+function inZone(x,y,edge){const r=edge?3:5;
+  for(const[a,b]of SURV_AT)if(Math.abs(x-a)<=r&&Math.abs(y-b)<=r)return true;
+  if(Math.abs(x-KILL_AT[0])<=5&&Math.abs(y-KILL_AT[1])<=5)return true;
+  return (x<=6||x>=MW-7)&&y>=(edge?20:19)&&y<=(edge?26:27);}
+function fits(rows,x0,y0,resv,edge){const h=rows.length,w=rows[0].length;
+  for(let y=y0-1;y<=y0+h;y++)for(let x=x0-1;x<=x0+w;x++){if(x<1||y<1||x>MW-2||y>MH-2)return false;if(resv[y*MW+x]||grid[y][x]!=='.'||inZone(x,y,edge))return false;}
+  return true;}
+function stampRows(rows,x0,y0,resv){for(let j=0;j<rows.length;j++)for(let i=0;i<rows[0].length;i++){const c=rows[j][i];resv[(y0+j)*MW+x0+i]=1;if(c!=='.')grid[y0+j][x0+i]=c;}}
+function pickSpots(c,n,minD,taken){const out=[];let md=minD;
+  while(out.length<n&&md>=4){for(const p of c){if(out.length>=n)break;if(out.includes(p))continue;
+    if(out.every(o=>Math.hypot(o[0]-p[0],o[1]-p[1])>=md)&&taken.every(o=>Math.hypot(o[0]-p[0],o[1]-p[1])>=4))out.push(p);}md-=2;}
+  return out;}
+// builds the layout for one seed; returns false when the result isn't playable (caller retries with the next seed)
+function genLayout(seed){
+  const rnd=mulberry(seed);grid=[];
+  for(let y=0;y<MH;y++){const r=[];for(let x=0;x<MW;x++)r.push(x===0||y===0||x===MW-1||y===MH-1?'#':'.');grid.push(r);}
+  const resv=new Uint8Array(NT);
+  const place=rows=>{const h=rows.length,w=rows[0].length;for(let t=0;t<90;t++){const x0=2+Math.floor(rnd()*(MW-3-w)),y0=2+Math.floor(rnd()*(MH-3-h));if(fits(rows,x0,y0,resv)){stampRows(rows,x0,y0,resv);return true;}}return false;};
+  sshuf(Object.keys(LOOPS),rnd).forEach(n=>{if(rnd()<.85)place(orient(LOOPS[n],rnd()<.5,rnd()<.5,rnd()<.5));});
+  const ne=3+Math.floor(rnd()*4);let edgeN=0;
+  for(let i=0;i<ne;i++){
+    for(let t=0;t<60;t++){const side=Math.floor(rnd()*4),rows=orient(EDGE,side>1,rnd()<.5,rnd()<.5),h=rows.length,w=rows[0].length;let x0,y0;
+      if(side===0){x0=2;y0=2+Math.floor(rnd()*(MH-3-h));}else if(side===1){x0=MW-2-w;y0=2+Math.floor(rnd()*(MH-3-h));}
+      else if(side===2){y0=2;x0=2+Math.floor(rnd()*(MW-3-w));}else{y0=MH-2-h;x0=2+Math.floor(rnd()*(MW-3-w));}
+      if(fits(rows,x0,y0,resv,true)){stampRows(rows,x0,y0,resv);edgeN++;break;}}}
+  mapInfo={edge:edgeN};
+  const fill=(rows,n)=>{for(let i=0;i<n;i++)place(rows);};fill(TPL.PILL,14);fill(TPL.ROCK,8);
+  // everything must be reachable from the killer spawn; sealed pockets become solid so nothing spawns inside them
+  const pass=c=>c==='.'||c==='W'||c==='P',reach=new Uint8Array(NT),st=[KILL_AT[1]*MW+KILL_AT[0]];reach[st[0]]=1;
+  while(st.length){const c=st.pop(),cx=c%MW,cy=(c/MW)|0;for(const[dx,dy]of D4){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const n=ny*MW+nx;if(reach[n]||!pass(grid[ny][nx]))continue;reach[n]=1;st.push(n);}}
+  if(!SURV_AT.every(([x,y])=>reach[y*MW+x])||!reach[23*MW+1]||!reach[23*MW+MW-2])return false;
+  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++)if(!reach[y*MW+x]&&pass(grid[y][x]))grid[y][x]='#';
+  // generators / hooks / traps go on open ground, spread across the map
+  const open8=(x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(grid[y+dy][x+dx]!=='.')return false;return true;};
+  const cand=[];for(let y=3;y<MH-3;y++)for(let x=3;x<MW-3;x++){if(!open8(x,y))continue;
+    if(SURV_AT.some(([a,b])=>Math.hypot(a-x,b-y)<8)||Math.hypot(KILL_AT[0]-x,KILL_AT[1]-y)<7)continue;if((x<=6||x>=MW-7)&&y>=19&&y<=27)continue;cand.push([x,y]);}
+  const cs=sshuf(cand,rnd);
+  GEN_AT=pickSpots(cs,8,15,[]);HOOK_AT=pickSpots(sshuf(cand,rnd),8,11,GEN_AT);TRAP_AT=pickSpots(sshuf(cand,rnd),9,9,GEN_AT.concat(HOOK_AT));
+  return GEN_AT.length>=6&&HOOK_AT.length>=5&&TRAP_AT.length>=5;
+}
+function buildMap(seed){
+ seed=(seed===undefined||seed===null)?((Math.random()*2147483647)|0):(seed|0);mapSeed=seed;
+ for(let t=0;t<60;t++)if(genLayout((seed+t*7919)|0))break;
+ mapConflicts=0;winVaults={};winBlocked={};
  for(let y=22;y<=24;y++){grid[y][0]='G';grid[y][MW-1]='G';}
  const used=new Set();
  const bad='WPDGgH';
@@ -87,7 +127,7 @@ function buildMap(){
 
 /* =================== HELPERS =================== */
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const SOL='#rgHGWDb';let winVaults={};const BREAK_T=1;
+const SOL='#rgHGWDb';let winVaults={},winBlocked={};const BREAK_T=1.5,WIN_R=480,WIN_BLOCK_T=30;
 const solidT=(tx,ty)=>tx<0||ty<0||tx>=MW||ty>=MH||SOL.includes(grid[ty][tx]);
 const losB=(tx,ty)=>{if(tx<0||ty<0||tx>=MW||ty>=MH)return true;const c=grid[ty][tx];return c==='#'||c==='G';};
 function hitT(x,y,r){const a=Math.floor((x-r)/T),b=Math.floor((x+r)/T),c=Math.floor((y-r)/T),d=Math.floor((y+r)/T);return solidT(a,c)||solidT(b,c)||solidT(a,d)||solidT(b,d);}
@@ -193,12 +233,12 @@ function hostRecv(c,d){
 }
 function hostStart(){
   const n=NET.players.length;if(!n)return;
-  const role=NET.hostRole,sl=slotsFor(role,n),sp=shuffle(SURV_AT),hs=[role==='surv',false,false,false];let hk=role==='killer';
+  const role=NET.hostRole,sl=slotsFor(role,n),sp=shuffle(SURV_AT),seed=(Math.random()*2147483647)|0,hs=[role==='surv',false,false,false];let hk=role==='killer';
   sl.forEach(s=>{if(s<0)hk=true;else hs[s]=true;});
-  startMatch(role,{sp,hs,hk,me:role==='killer'?-1:0});
+  startMatch(role,{sp,hs,hk,seed,me:role==='killer'?-1:0});
   NET.players.forEach((p,j)=>{const s=sl[j],e=s<0?K:SURV[s];
     e.net={conn:p.conn,ts:performance.now(),inp:{mx:0,my:0,e:false,ePress:false,atk:false,trap:false}};
-    netSend(p.conn,{t:'start',sp,hs,hk,me:s});});
+    netSend(p.conn,{t:'start',sp,hs,hk,seed,me:s});});
 }
 const sEnt=e=>[Math.round(e.x),Math.round(e.y),e.dir,e.moved?1:0,Math.round(e.fx*100)/100,Math.round(e.fy*100)/100,Math.round(e.vOff||0),e.vault?1:0];
 function hostBroadcast(dt){
@@ -240,7 +280,7 @@ function clientRecv(m){
   switch(m.t){
     case'lobby':NET.info={you:m.you,list:m.list};break;
     case'full':netLeave();closeJoin();state='menu';menuPage='mp';toast='Room is full or already started';toastT=3.5;break;
-    case'start':startMatch(m.me<0?'killer':'surv',{sp:m.sp,hs:m.hs,hk:m.hk,me:m.me});break;
+    case'start':startMatch(m.me<0?'killer':'surv',{sp:m.sp,hs:m.hs,hk:m.hk,seed:m.seed,me:m.me});break;
     case's':applySnap(m);break;
     case'say':msgs.push({t:m.m,life:m.l});if(msgs.length>4)msgs.shift();break;
     case'tn':tone(m.a[0],m.a[1],m.a[2],m.a[3],m.a[4],true);break;
@@ -342,7 +382,7 @@ function say(t,life){msgs.push({t,life:life||5});if(msgs.length>4)msgs.shift();i
 function mkEnt(x,y){return{x,y,dir:0,anim:0,moved:false,fx:0,fy:1,vault:null,vOff:0,path:[],pathT:0,pathKey:''};}
 function startMatch(role,cfg){
   cfg=cfg||{};
-  testMode=false;playerRole=role;buildMap();time=0;gensDone=0;gatesOpen=false;msgs=[];endInfo=null;inp.e=inp.ePress=inp.atk=inp.trap=false;
+  testMode=false;playerRole=role;buildMap(cfg.seed);time=0;gensDone=0;gatesOpen=false;msgs=[];endInfo=null;inp.e=inp.ePress=inp.atk=inp.trap=false;
   const sp=cfg.sp||shuffle(SURV_AT),hs=cfg.hs||[role==='surv',false,false,false],hk=cfg.hk!==undefined?cfg.hk:role==='killer',me=cfg.me!==undefined?cfg.me:(role==='killer'?-1:0);
   SURV=NAMES.map((n,i)=>Object.assign(mkEnt((sp[i][0]+.5)*T,(sp[i][1]+.5)*T),{id:i,name:n,spr:i,hp:2,state:'ok',hooks:0,hookT:0,hookObj:null,trap:null,trapProg:0,haste:0,
     bot:!hs[i],working:null,unhookP:0,mode:'task',gen:null,rescue:null,loop:null,loopT:0,wait:0,escapeT:0}));
@@ -356,7 +396,7 @@ function startTest(){
   for(let y=18;y<=30;y++)for(let x=20;x<=40;x++)grid[y][x]=(x===30)?'#':'.';
   grid[21][30]='W';grid[26][30]='P';
   for(let y=2;y<=4;y++)for(let x=2;x<=4;x++)grid[y][x]='.';
-  gens=[];hooks=[];traps=[];winVaults={};gensDone=0;
+  gens=[];hooks=[];traps=[];winVaults={};winBlocked={};gensDone=0;
   cross=new Array(NT).fill('');loopObjs=[{tx:30,ty:21,x:30.5*T,y:21.5*T},{tx:30,ty:26,x:30.5*T,y:26.5*T}];
   cross[21*MW+30]='x';cross[26*MW+30]='x';seen.fill(0);
   [[P,26,24],[SURV[1],23,22]].forEach(([e,x,y])=>{e.x=(x+.5)*T;e.y=(y+.5)*T;});
@@ -404,7 +444,7 @@ function tryVault(e,tx,ty){
 function stepVault(e,dt){const v=e.vault;v.t+=dt;const p=Math.min(1,v.t/v.dur);e.x=v.sx+(v.ex-v.sx)*p;e.y=v.sy+(v.ey-v.sy)*p;e.vOff=-Math.sin(p*Math.PI)*10;e.moved=true;
   const dx=v.ex-v.sx,dy=v.ey-v.sy;e.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?2:1):(dy>0?0:3);e.anim+=dt*10;
   if(p>=1){const w=v.win;e.vault=null;e.vOff=0;e.path=[];e.pathT=0;
-    if(w&&NET.mode!=='client'){const n=(winVaults[w]=(winVaults[w]||0)+1);if(n>=3){const q=w.split(',');if(grid[+q[1]][+q[0]]==='W'){grid[+q[1]][+q[0]]='b';say('A window was blocked!',3);tone(110,.25,'square',.2,50);}}}}}
+    if(w&&NET.mode!=='client'){const n=(winVaults[w]=(winVaults[w]||0)+1);if(n>=3&&dist(e,K)<WIN_R){const q=w.split(',');if(grid[+q[1]][+q[0]]==='W'){grid[+q[1]][+q[0]]='b';winBlocked[w]=time+WIN_BLOCK_T;say('A window was blocked!',3);tone(110,.25,'square',.2,50);}}}}}
 function applyMove(e,vx,vy,speed,dt){const r=e===K?13:11;moveEnt(e,vx*speed*dt,vy*speed*dt,r);e.fx=vx;e.fy=vy;e.dir=Math.abs(vx)>Math.abs(vy)?(vx>0?2:1):(vy>0?0:3);e.anim+=dt*speed/15;e.moved=true;}
 function steer(e,tx,ty,speed,dt){const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy);if(d<1)return 0;applyMove(e,dx/d,dy/d,Math.min(speed,d/dt),dt);return d;}
 function goTo(e,key,goal,role,speed,dt,obj){
@@ -582,19 +622,29 @@ function tpUpdate(){const on=testMode&&state==='play';tpEl.style.display=on?'blo
   document.getElementById('tpPal').textContent=c==='P'?'DROP PALLET':c==='D'?'PICK UP PALLET':'RESTORE PALLET';
   document.getElementById('tpHurt').textContent=d.hp===1?'HEAL DUMMY':'INJURE DUMMY';
   document.getElementById('tpWin').textContent=grid[21][30]==='b'?'UNBLOCK WINDOW':'RESET WINDOW';
+  document.getElementById('tpDespawn').style.display=K.tpOn?'block':'none';
+  document.getElementById('tpKill').textContent=P===K?'SWAP TO SURVIVOR':K.tpOn?'SWAP TO KILLER':'SPAWN KILLER';
   document.getElementById('tpInfo').textContent='Window vaults: '+(winVaults['30,21']||0)+'/3';}
 function tpBind(id,fn){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.stopPropagation();});el.addEventListener('click',e=>{e.stopPropagation();fn();});}
 tpBind('tpPal',()=>{const c=grid[26][30];grid[26][30]=c==='P'?'D':'P';tone(c==='P'?150:300,.2,'square',.2);});
-tpBind('tpWin',()=>{grid[21][30]='W';winVaults={};});
+tpBind('tpWin',()=>{grid[21][30]='W';winVaults={};winBlocked={};});
 tpBind('tpHurt',()=>{const d=SURV[1];d.healP=0;d.hp=d.hp===1?2:1;d.state='ok';});
+function tpSwap(){
+  if(!K.tpOn){K.tpOn=true;K.x=28.5*T;K.y=23.5*T;K.stun=0;K.atk=0;K.brk=null;K.vault=null;}
+  const e=P;if(e.vault){e.x=e.vault.ex;e.y=e.vault.ey;e.vault=null;e.vOff=0;}
+  if(P===K){P=SURV[0];playerRole='surv';K.bot=true;}else{P=K;playerRole='killer';K.bot=false;K.stun=0;K.atk=0;K.brk=null;K.vault=null;}
+  inp.e=inp.ePress=inp.atk=inp.trap=false;ctxAct=null;cam.x=P.x-VW/2;cam.y=P.y-VH/2;setTC();}
+tpBind('tpKill',tpSwap);
+tpBind('tpDespawn',()=>{if(!K.tpOn)return;if(P===K)tpSwap();K.tpOn=false;K.x=3.5*T;K.y=3.5*T;K.stun=0;K.atk=0;K.brk=null;K.vault=null;K.carry=null;K.bot=true;});
 tpBind('tpExit',()=>toMenu());
+function winTick(){for(const w in winBlocked){if(time>=winBlocked[w]){const q=w.split(',');if(grid[+q[1]][+q[0]]==='b'){grid[+q[1]][+q[0]]='W';say('A window was unblocked',3);}delete winBlocked[w];winVaults[w]=0;}}}
 function update(dt){
   pulse+=dt;if(toastT>0)toastT-=dt;
   tpUpdate();
   if(state!=='play'){inp.ePress=inp.atk=inp.trap=false;return;}
   if(NET.mode==='client')clientSim(dt);
-  else if(testMode){time+=dt;updSurv(P,dt);}
-  else{time+=dt;SURV.forEach(s=>updSurv(s,dt));updKiller(dt);}
+  else if(testMode){time+=dt;if(P===K)updKiller(dt);else updSurv(P,dt);winTick();}
+  else{time+=dt;SURV.forEach(s=>updSurv(s,dt));updKiller(dt);winTick();}
   if(state!=='play'){inp.ePress=inp.atk=inp.trap=false;return;}
   const v=viewer();computeVis(v.x,v.y);
   cam.x+=(Math.max(0,Math.min(MW*T-VW,v.x-VW/2))-cam.x)*Math.min(1,dt*9);cam.y+=(Math.max(0,Math.min(MH*T-VH,v.y-VH/2))-cam.y)*Math.min(1,dt*9);
