@@ -167,7 +167,7 @@ function moveEnt(e,dx,dy,r,_fl){e.x+=dx;if(hitSq(e.x,e.y,r))e.x-=dx;e.y+=dy;if(h
     if(!moved)break;}}
 function losClear(x1,y1,x2,y2){const d=Math.hypot(x2-x1,y2-y1),n=Math.max(1,Math.ceil(d/12));for(let i=1;i<n;i++){const t=i/n;if(losB(Math.floor((x1+(x2-x1)*t)/T),Math.floor((y1+(y2-y1)*t)/T)))return false;}return true;}
 const prev=new Int32Array(NT),qu=new Int32Array(NT);
-function walk(role,tx,ty){if(tx<0||ty<0||tx>=MW||ty>=MH)return false;const c=grid[ty][tx];if(c==='W')return true;if(c==='D')return role==='s';return !SOL.includes(c);}
+function walk(role,tx,ty){if(tx<0||ty<0||tx>=MW||ty>=MH)return false;const c=grid[ty][tx];if(c==='W')return true;if(c==='D')return role==='s'||role==='kd';return !SOL.includes(c);}
 function bfs(sx,sy,goal,role){
   prev.fill(-1);let h=0,t=0;const s=sy*MW+sx;qu[t++]=s;prev[s]=s;let found=-1;
   while(h<t){const c=qu[h++],cx=c%MW,cy=(c/MW)|0;if(goal(cx,cy)){found=c;break;}
@@ -905,6 +905,16 @@ function botSurv(s,dt){
   if(dist(s,g)<66){actGen(s,g,dt);return;}
   goTo(s,'G'+g.tx+','+g.ty,adj(g),role,sp,dt,g);
 }
+// killer: if going THROUGH a dropped pallet (breaking it) is quicker than walking around, break it
+function kShortcut(goal,sp,dt){const k=K,b=k.scBrk;
+  if(b){if(grid[b.ty][b.tx]!=='D'){k.scBrk=null;}else{if(Math.hypot((b.tx+.5)*T-k.x,(b.ty+.5)*T-k.y)<62){kBreak(b.tx,b.ty);k.scBrk=null;return true;}
+    const r=goTo(k,'SB'+b.tx+','+b.ty,(x,y)=>Math.abs(x-b.tx)+Math.abs(y-b.ty)<=1,'k',sp,dt);if(r!=='none')return true;k.scBrk=null;}}
+  k.scT=(k.scT||0)-dt;if(k.scT>0)return false;k.scT=.5;
+  const sx=Math.floor(k.x/T),sy=Math.floor(k.y/T),pd=bfs(sx,sy,goal,'kd');if(!pd)return false;
+  const d=pd.find(n=>grid[n.ty][n.tx]==='D');if(!d)return false;
+  const pn=bfs(sx,sy,goal,'k');
+  if(!pn||(pn.length-pd.length)*T/sp>BREAK_T+.3)k.scBrk={tx:d.tx,ty:d.ty};
+  return false;}
 function botKiller(dt){
   const k=K;if(k.stun>0||k.vault||k.atk>0)return;
   if(k.brk){return;}
@@ -916,14 +926,19 @@ function botKiller(dt){
     if(!hk)return;if(dist(k,hk)<66){kHook(hk);return;}goTo(k,'H'+hk.tx+','+hk.ty,adj(hk),'k',sp,dt,hk);return;}
   const dn=SURV.find(s=>s.state==='down'&&(!s.ptSelf||(dist(s,K)<300&&losClear(K.x,K.y,s.x,s.y))));   // a Plot Twist survivor is only found if the killer actually sees them
   if(dn&&(!tgt||td>200)){if(dist(k,dn)<70){kPickup(dn);return;}goTo(k,'D'+dn.id,(x,y)=>x===Math.floor(dn.x/T)&&y===Math.floor(dn.y/T),'k',sp,dt);return;}
+  {// break dropped pallets: any within reach when no survivor is right next to us
+    const bp=tgt?null:findNearD(k,330,7);
+    if(bp){if(Math.hypot((bp.tx+.5)*T-k.x,(bp.ty+.5)*T-k.y)<62){kBreak(bp.tx,bp.ty);return;}
+      const r2=goTo(k,'BD'+bp.tx+','+bp.ty,(x,y)=>Math.abs(x-bp.tx)+Math.abs(y-bp.ty)<=1,'k',sp,dt);if(r2!=='none')return;}}
   if(tgt){
     if(td<58&&k.cd<=0){const dx=tgt.x-k.x,dy=tgt.y-k.y,l=Math.hypot(dx,dy)||1;k.fx=dx/l;k.fy=dy/l;kAttack();return;}
-    const r=goTo(k,'T'+tgt.id+Math.floor(tgt.x/T)+','+Math.floor(tgt.y/T),(x,y)=>x===Math.floor(tgt.x/T)&&y===Math.floor(tgt.y/T),'k',sp,dt);
+    const tgoal=(x,y)=>x===Math.floor(tgt.x/T)&&y===Math.floor(tgt.y/T);if(td>95&&kShortcut(tgoal,sp,dt))return;
+    const r=goTo(k,'T'+tgt.id+Math.floor(tgt.x/T)+','+Math.floor(tgt.y/T),tgoal,'k',sp,dt);
     if(r==='none'||(r==='arrived'&&td>70)){// blocked by a dropped pallet?
       const d=findNearD(k,110);if(d)kBreak(d.tx,d.ty);}
     else if(td<90)steer(k,tgt.x,tgt.y,sp,dt);
     return;}
-  if(k.target&&k.lastSeen){const r=goTo(k,'LS',(x,y)=>x===Math.floor(k.lastSeen.x/T)&&y===Math.floor(k.lastSeen.y/T),'k',sp,dt);if(r==='arrived'||r==='none')k.target=null;return;}
+  if(k.target&&k.lastSeen){const lg=(x,y)=>x===Math.floor(k.lastSeen.x/T)&&y===Math.floor(k.lastSeen.y/T);if(kShortcut(lg,sp,dt))return;const r=goTo(k,'LS',lg,'k',sp,dt);if(r==='arrived'||r==='none')k.target=null;return;}
   // trap pickup
   if(k.traps<3){const tr=kNearest(traps.filter(t=>t.on&&!t.armed),380);if(tr){if(dist(k,tr)<26){kPickTrap(tr);return;}goTo(k,'TP'+Math.floor(tr.x)+Math.floor(tr.y),(x,y)=>x===Math.floor(tr.x/T)&&y===Math.floor(tr.y/T),'k',sp,dt);return;}}
   // patrol gens
@@ -933,7 +948,7 @@ function botKiller(dt){
   if(dist(k,g)<70){if(k.traps>0&&Math.random()<.6)kPlaceTrap();if(g.prog>0&&!g.done){g.prog=Math.max(0,g.prog-.12);}k.wait=1.6;k.gen=null;return;}
   const r=goTo(k,'PG'+g.tx+','+g.ty,adj(g),'k',sp,dt,g);if(r==='none'){k.gen=null;}
 }
-function findNearD(k,r){let b=null,bd=r;for(let y=Math.floor(k.y/T)-3;y<=Math.floor(k.y/T)+3;y++)for(let x=Math.floor(k.x/T)-3;x<=Math.floor(k.x/T)+3;x++){if(grid[y]&&grid[y][x]==='D'){const d=Math.hypot((x+.5)*T-k.x,(y+.5)*T-k.y);if(d<bd){bd=d;b={tx:x,ty:y};}}}return b;}
+function findNearD(k,r,n){n=n||3;let b=null,bd=r;for(let y=Math.floor(k.y/T)-n;y<=Math.floor(k.y/T)+n;y++)for(let x=Math.floor(k.x/T)-n;x<=Math.floor(k.x/T)+n;x++){if(grid[y]&&grid[y][x]==='D'){const d=Math.hypot((x+.5)*T-k.x,(y+.5)*T-k.y);if(d<bd){bd=d;b={tx:x,ty:y};}}}return b;}
 
 /* =================== PLAYER CONTROL =================== */
 function readMove(){let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
