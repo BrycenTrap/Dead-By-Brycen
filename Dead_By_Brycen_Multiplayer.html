@@ -31,7 +31,7 @@ canvas{image-rendering:pixelated;display:block;background:#000;touch-action:none
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="mpj"><div class="mpbox"><div class="mplab">USERNAME</div><input id="mpname" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="YOUR NAME"><div id="mpcl"><div class="mplab">ENTER ROOM CODE</div><input id="mpcode" maxlength="5" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="-----"></div><div class="mprow"><button id="mpgo">JOIN</button><button id="mpno">CANCEL</button></div><div id="mpmsg"></div></div></div>
-<div id="tp"><button id="tpToggle">TEST MENU &#9662;</button><div id="tpBody"><div>TEMPLATE ROOM</div><div id="tpTplName" style="color:#fff;margin-bottom:2px">-</div><div style="display:flex;gap:4px;margin:0"><button id="tpPrev" style="margin:3px 0">&#9664;</button><button id="tpNext" style="margin:3px 0">&#9654;</button></div><button id="tpSpawn">SPAWN</button><button id="tpClear">CLEAR ROOM</button><button id="tpGo">GO TO ROOM</button><div style="margin:8px 0 2px">TEST ROOM</div><button id="tpPal">PALLET</button><button id="tpWin">RESET WINDOW</button><button id="tpHurt">INJURE DUMMY</button><button id="tpHook">HOOK DUMMY</button><button id="tpKnear">KILLER NEAR HOOK</button><button id="tpKc">KILLER: KNIGHT / TRAP</button><button id="tpCamp">CAMP +15s</button><button id="tpBot">ADD BOT</button><button id="tpRmBot">REMOVE BOTS</button><button id="tpGens">POP GENS</button><button id="tpGate">RESET GATE</button><span id="tpInfo"></span><button id="tpKill">SPAWN KILLER</button><button id="tpDespawn">DESPAWN KILLER</button><button id="tpExit">EXIT</button></div></div>
+<div id="tp"><button id="tpToggle">TEST MENU &#9662;</button><div id="tpBody"><div>TEMPLATE ROOM</div><div id="tpTplName" style="color:#fff;margin-bottom:2px">-</div><div style="display:flex;gap:4px;margin:0"><button id="tpPrev" style="margin:3px 0">&#9664;</button><button id="tpNext" style="margin:3px 0">&#9654;</button></div><button id="tpSpawn">SPAWN</button><button id="tpClear">CLEAR ROOM</button><button id="tpGo">GO TO ROOM</button><div style="margin:8px 0 2px">TEST ROOM</div><button id="tpPal">PALLET</button><button id="tpWin">RESET WINDOW</button><button id="tpHurt">INJURE DUMMY</button><button id="tpHook">HOOK DUMMY</button><button id="tpKnear">KILLER NEAR HOOK</button><button id="tpKc">KILLER: KNIGHT / TRAP</button><button id="tpCamp">CAMP +15s</button><button id="tpBot">ADD BOT</button><button id="tpRmBot">REMOVE BOTS</button><button id="tpGen10">GEN +10%</button><button id="tpGens">POP GENS</button><button id="tpGate">RESET GATE</button><span id="tpInfo"></span><button id="tpKill">SPAWN KILLER</button><button id="tpDespawn">DESPAWN KILLER</button><button id="tpExit">EXIT</button></div></div>
 <div id="perk"><canvas id="perkc" width="96" height="96"></canvas><div id="perkl">PLOT TWIST</div></div>
 <div id="rot">Rotate your phone sideways<br>to play</div>
 <div id="tc"><div id="joyzone"></div><div id="jbase"><div id="jknob"></div></div>
@@ -159,7 +159,7 @@ function buildMap(seed){
 
 /* =================== HELPERS =================== */
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const SOL='#rgHGWDboqcmnuvk';let winVaults={},winBlocked={};const BREAK_T=1.5,WIN_R=480,WIN_BLOCK_T=30;
+const SOL='#rgHGWDboqcmnuvk';let winVaults={},winBlocked={};const BREAK_T=1.5,breakT=()=>K&&K.kc===2?3:BREAK_T,WIN_R=480,WIN_BLOCK_T=30;
 const solidT=(tx,ty)=>tx<0||ty<0||tx>=MW||ty>=MH||SOL.includes(grid[ty][tx]);
 const losB=(tx,ty)=>{if(tx<0||ty<0||tx>=MW||ty>=MH)return true;const c=grid[ty][tx];return c==='#'||c==='G'||c==='k';};
 const BALL_R=T/2-1,BOFF=24;
@@ -361,7 +361,7 @@ function hostStart(){
 const sEnt=e=>[Math.round(e.x),Math.round(e.y),e.dir,e.moved?1:0,Math.round(e.fx*100)/100,Math.round(e.fy*100)/100,Math.round(e.vOff||0),e.vault?1:0];
 function hostBroadcast(dt){
   NET.acc+=dt;if(NET.acc<.05)return;NET.acc=0;
-  netBroadcast({t:'s',gb:K.gb&&K.gb.s?[K.gb.s.id,K.gb.st,Math.round(K.gb.t*100)/100,K.gb.n|0]:0,mp:mtp?[Math.round(mtp.x),Math.round(mtp.y),Math.round(mtp.a*100)/100,Math.round(mtp.d),Math.round(mtp.sp),mtp.air?1:0,Math.round(mtp.lf||0)]:0,fp:fkp?[Math.round(fkp.x),Math.round(fkp.y),Math.round(fkp.a*100)/100,Math.round(fkp.d)]:0,gd:gensDone,go:gatesOpen?1:0,sw:exitSw.map(w=>[Math.round(w.prog*1000),w.done?1:0]),
+  netBroadcast({t:'s',sb:K.sb&&gens.indexOf(K.sb.g)>=0?[gens.indexOf(K.sb.g),Math.round(K.sb.t*100)/100]:0,dr:K.dr&&gens.indexOf(K.dr.g)>=0?[gens.indexOf(K.dr.g),K.dr.st,Math.round(K.dr.t*100)/100]:0,gb:K.gb&&K.gb.s?[K.gb.s.id,K.gb.st,Math.round(K.gb.t*100)/100,K.gb.n|0]:0,ea:K.ea&&K.ea.s?[K.ea.s.id,Math.round(K.ea.t*100)/100,Math.round(K.ea.px),Math.round(K.ea.py)]:0,mp:mtp?[Math.round(mtp.x),Math.round(mtp.y),Math.round(mtp.a*100)/100,Math.round(mtp.d),Math.round(mtp.sp),mtp.air?1:0,Math.round(mtp.lf||0)]:0,fp:fkp?[Math.round(fkp.x),Math.round(fkp.y),Math.round(fkp.a*100)/100,Math.round(fkp.d)]:0,gd:gensDone,go:gatesOpen?1:0,sw:exitSw.map(w=>[Math.round(w.prog*1000),w.done?1:0]),
     gp:gens.map(g=>Math.round(g.prog*1000)),gn:gens.map(g=>g.done?1:0).join(''),
     h:hooks.map(h=>h.occ?h.occ.id:-1),lo:loopObjs.map(o=>grid[o.ty][o.tx]).join(''),
     tr:traps.map(t=>[Math.round(t.x),Math.round(t.y),t.on?1:0,t.armed?1:0,t.caught?t.caught.id:-1]),
@@ -449,11 +449,11 @@ function applySnap(sn){
   traps.length=0;sn.tr.forEach(a=>traps.push({x:a[0],y:a[1],on:!!a[2],armed:!!a[3],caught:a[4]>=0?SURV[a[4]]:null}));
   SURV.forEach(s=>{s.trap=null;});traps.forEach(t=>{if(t.caught)t.caught.trap=t;});
   const k=sn.k;K.traps=k[8];K.carry=k[9]>=0?SURV[k[9]]:null;K.atk=k[10];K.stun=k[11];K.brk=k[12]>=0?{tx:k[12],ty:k[13]}:null;K.brkP=k[14];K.cd=k[15]||0;if(K.fk){const ns=k[16]|0;if(ns!==K.fk.st)K.fk.t=0;K.fk.st=ns;K.fk.cd=k[17]||0;}if(K.rd){const ns=k[18]|0;if(ns!==K.rd.st)K.rd.t=0;K.rd.st=ns;K.rd.h=k[19]||0;K.rd.sp=k[20]||0;}
-  K.gb=sn.gb&&SURV[sn.gb[0]]?{s:SURV[sn.gb[0]],st:sn.gb[1],t:sn.gb[2],n:sn.gb[3]|0}:null;netPos(K,k,K.atk>0||K.stun>0||!!K.brk||!!K.gb);
+  K.gb=sn.gb&&SURV[sn.gb[0]]?{s:SURV[sn.gb[0]],st:sn.gb[1],t:sn.gb[2],n:sn.gb[3]|0}:null;K.ea=sn.ea&&SURV[sn.ea[0]]?{s:SURV[sn.ea[0]],t:sn.ea[1],px:sn.ea[2],py:sn.ea[3]}:null;K.sb=sn.sb&&gens[sn.sb[0]]?{g:gens[sn.sb[0]],t:sn.sb[1]}:null;K.dr=sn.dr&&gens[sn.dr[0]]?{g:gens[sn.dr[0]],st:sn.dr[1],t:sn.dr[2]}:null;netPos(K,k,K.atk>0||K.stun>0||!!K.brk||!!K.gb||!!K.dr||!!K.sb||!!K.ea);
   SURV.forEach((e,i)=>{const a=sn.s[i];e.state=a[8];e.hp=a[9];e.hooks=a[10];e.hookT=a[11];e.hookObj=a[12]>=0?hooks[a[12]]:null;e.trapProg=a[13];e.unhookP=a[14];e.haste=a[15];e.ptBoost=a[15]===2?1:0;e.healP=a[16]||0;e.recov=a[17]||0;e.helpP=a[18]||0;e.ptUsed=!!a[19];e.ptSelf=!!a[20];e.gun=a[21]>=0?{t:a[21],shot:!!a[23]}:null;e.hookNear=a[22]||0;e.fire=a[24]||0;e.bl=a[25]||0;e.blCd=a[26]||0;
     netPos(e,a,e.state!=='ok'||!!e.trap||(!!K.gb&&K.gb.s===e));});
 }
-function clientSim(dt){rideTick(dt);if(K.gb)K.gb.t+=dt;
+function clientSim(dt){rideTick(dt);if(K.ea)K.ea.t+=dt;if(K.gb)K.gb.t+=dt;if(K.dr)K.dr.t+=dt;if(K.sb)K.sb.t+=dt;
   if(K.fk&&K.fk.st>0)K.fk.t+=dt;if(fkp){fkp.x+=fkp.vx*dt;fkp.y+=fkp.vy*dt;fkp.d+=FK_SPD*dt;if(fkp.d>FK_RANGE+60)fkp=null;}
   SURV.forEach(e=>{if(e.bl>0)e.bl=Math.max(0,e.bl-dt);});
   [K,...SURV].forEach(e=>{
@@ -969,7 +969,7 @@ function startTest(){
   for(let y=TR_Y0;y<=TR_Y1;y++)for(let x=TR_X0;x<=TR_X1;x++)grid[y][x]='.';   // big template room on the left
   for(let y=23;y<=25;y++)grid[y][TR_X1+1]='.';   // doorway into the main test room
   for(let y=2;y<=4;y++)for(let x=58;x<=60;x++)grid[y][x]='.';
-  gens=[];hooks=[{tx:24,ty:28,x:24.5*T,y:28.5*T,occ:null}];grid[28][24]='H';traps=[];winVaults={};winBlocked={};gensDone=0;gatesOpen=false;
+  gens=[{tx:35,ty:20,x:35.5*T,y:20.5*T,prog:0,done:false}];grid[20][35]='g';hooks=[{tx:24,ty:28,x:24.5*T,y:28.5*T,occ:null}];grid[28][24]='H';traps=[];winVaults={};winBlocked={};gensDone=0;gatesOpen=false;
   for(let y=23;y<=25;y++)grid[y][41]='G';   // test gate on the right wall of the test room
   exitSw=[{side:2,tiles:[[41,23],[41,24],[41,25]],tx:40,ty:22,x:41*T-20,y:22.5*T,wx:41.5*T,wy:22.5*T,face:2,prog:0,done:false,lastT:-1}];
   ramps=[];rampAt={};carDir=null;carRect=null;carSpr=null;tpRescan();
@@ -1011,7 +1011,7 @@ function lockSide(s,key,cx,cy,d,dt,front){
     s._ls=opts[0];s._lk=key;}
   s._lt=time;const o=s._ls,k=Math.min(1,dt*16);
   s.x+=(o.px-s.x)*k;s.y+=(o.py-s.y)*k;s.dir=o.dy>0?3:o.dy<0?0:o.dx>0?1:2;s.fx=-o.dx;s.fy=-o.dy;s.moved=false;}
-function actGen(s,g,dt){if(g.done)return;g.prog=Math.min(1,g.prog+dt/GEN_T);s.working=g;lockSide(s,'g'+g.tx+','+g.ty,g.x,g.y,37,dt,false);awardRate(s,'OBJ',13,dt,'Repairing');
+function actGen(s,g,dt){if(g.done)return;g.reg=false;g.prog=Math.min(1,g.prog+dt/GEN_T);s.working=g;lockSide(s,'g'+g.tx+','+g.ty,g.x,g.y,37,dt,false);awardRate(s,'OBJ',13,dt,'Repairing');
   if(g.prog>=1){g.done=true;gensDone++;awardBP(s,'OBJ',250,'Generator complete');say('Generator complete ('+gensDone+'/5)');tone(520,.3,'square',.15);if(gensDone>=5&&!gatesOpen)openGates();}}
 function unhook(t){const hk=t.hookObj;if(!hk)return;t.gun=null;t.hookNear=0;hk.occ=null;t.hookObj=null;t.state='ok';t.hp=1;t.healP=0;
   for(const[dx,dy]of[[0,1],[0,-1],[1,0],[-1,0]]){const nx=hk.tx+dx,ny=hk.ty+dy;if(!solidT(nx,ny)){t.x=(nx+.5)*T;t.y=(ny+.5)*T;break;}}
@@ -1098,7 +1098,7 @@ function goTo(e,key,goal,role,speed,dt,obj){
   steer(e,n.x,n.y,speed,dt);return'moving';}
 const KCD_SLOW=.2;   // killer moves at 20% speed while recovering from a swing
 const CRAWL=24;   // 2 seconds per tile
-const sSpeed=s=>125*((s.ptBoost>0||s.bl>0)?1.5:(s.haste>0?1.35:1))*(s.fire>0?.85:1);
+const sSpeed=s=>(K&&K.kc===2&&K.brk?.7:1)*125*((s.ptBoost>0||s.bl>0)?1.5:(s.haste>0?1.35:1))*(s.fire>0?.85:1);
 
 /* ---- killer actions ---- */
 /* ---- RED KNIGHT: FLAME BLADE ----
@@ -1126,6 +1126,8 @@ function motoTick(dt){booms.forEach(b=>b.t+=dt);booms=booms.filter(b=>b.t<.65);c
     if(p.air){if(p.x<T||p.y<T||p.x>(MW-1)*T||p.y>(MH-1)*T||p.d>=MOTO_RANGE){motoAreaBoom(p);mtp=null;break;}
       if(hitT(p.x,p.y,6)){p.over=true;p.pk=tallAt(p.x,p.y)?62:34;}else if(p.over){p.after+=st;if(p.after>=3*T){motoAreaBoom(p);mtp=null;break;}}   // flies over the wall, comes down 3 tiles past it
       continue;}
+    {const rp=rampAt[Math.floor(p.y/T)*MW+Math.floor(p.x/T)];   // a riderless bike that drives up a ramp takes off, flies over the wall and comes down 3 tiles past it
+      if(rp&&(p.vx*rp.dx+p.vy*rp.dy)/p.sp>.8&&(p.x-(rp.tx+.5)*T)*rp.dx+(p.y-(rp.ty+.5)*T)*rp.dy>=4){p.air=true;p.over=false;p.after=0;p.d=0;p.h0=0;p.lf=0;p.pk=rp.tall?62:34;tone(260,.3,'triangle',.14,700);continue;}}
     if(hitT(p.x,p.y,6)){motoBurst(p.x,p.y);mtp=null;break;}
     const vic=SURV.find(s=>s.state==='ok'&&Math.hypot(s.x-p.x,s.y-p.y)<24);
     if(vic){hurt(vic);motoBoom(p.x,p.y);say(vic.name+' was hit by the exploding motorcycle!',3);mtp=null;break;}
@@ -1343,6 +1345,166 @@ function gbTick(dt){const g=K.gb,s=g.s;
     const hk=hooks.find(h=>!h.occ&&Math.hypot(h.x-s.x,h.y-s.y)<T*.5+24&&((h.x-s.x)*g.fx+(h.y-s.y)*g.fy)>0);   // flying at an empty hook
     if(hk){gbHook(s,hk);return;}
     if(p>=1)gbEnd(true);}}
+
+/* ---- LIL JIMBOB: DRINK A GEN.  Instead of kicking a generator he stretches both arms out, lifts it over his head, tips it and the yellow bar waterfalls down into his mouth. ---- */
+const DR_REACH=.25,DR_LIFT=.3,DR_DOWN=.25,DR_RATE=.15,DR_AUTO=.12;
+function drStart(g,auto){if(K.dr||K.carry||K.gb||!g||g.done||g.prog<=0)return;K.dr={g,st:0,t:0,amt:0,auto:!!auto};drFace();tone(200,.16,'sawtooth',.1,420);}
+function drFace(dt){const g=K.dr.g;lockSide(K,'g'+g.tx+','+g.ty,g.x,g.y,40,dt||0,false);}   // he locks onto one side of the generator and faces it
+function drTick(dt){const d=K.dr,g=d.g;d.t+=dt;K.moved=false;drFace(dt);
+  const held=d.auto||getIn(K).e;
+  if(d.st<3&&(g.done||g.prog<=0&&d.st<2||!held)){d.st=3;d.t=0;}
+  if(d.st===0){if(d.t>=DR_REACH){d.st=1;d.t=0;wooshSfx();}}
+  else if(d.st===1){if(d.t>=DR_LIFT){d.st=2;d.t=0;}}
+  else if(d.st===2){if(d.t>.2){const q=Math.min(g.prog,DR_RATE*dt);g.prog-=q;d.amt+=q;d.gt=(d.gt||0)+dt;if(d.gt>.22){d.gt=0;tone(150+Math.random()*40,.09,'sine',.09,80);}}
+    if(g.prog<=0||(d.auto&&d.amt>=DR_AUTO)){d.st=3;d.t=0;}}
+  else if(d.t>=DR_DOWN){K.dr=null;K.cd=.3;tone(90,.14,'square',.1,60);}}
+function drGenSpr(cx,cy,sc,rot,g){ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.scale(sc,sc);
+  ctx.fillStyle='#2b2b30';ctx.fillRect(-19,-17,38,34);ctx.fillStyle=g.done?'#2fd05a':'#7a6a20';ctx.fillRect(-15,-13,30,11);
+  ctx.fillStyle='#111';ctx.fillRect(-15,3,30,8);ctx.fillStyle='#ffd23a';ctx.fillRect(-15,3,30*g.prog,8);ctx.strokeStyle='#666';ctx.lineWidth=1;ctx.strokeRect(-18.5,-16.5,37,33);ctx.restore();}
+function drDraw(pass){const d=K.dr,g=d.g;if(!(isVis(K.x,K.y)||P===K))return;
+  const sx=K.x-cam.x,sy=K.y-cam.y-8+(K.vOff||0),ease=q=>1-Math.pow(1-Math.max(0,Math.min(1,q)),3),dir=K.dir;
+  const sideV=dir===1||dir===2,sp=dir===2?-1:1;   // sp: the end of the generator that points back at him (from the side he drinks from the end nearest him)
+  const mx=sx+(dir===1?-15:dir===2?15:0),my=sy+(dir===3?-6:0),ox=sideV?(dir===2?1:-1)*11:0;   // from the side he holds it out in front, away from his face
+  let p,tilt=0;if(d.st===0)p=0;else if(d.st===1)p=ease(d.t/DR_LIFT);else if(d.st===2){p=1;tilt=ease(d.t/.25);}else{p=1-ease(d.t/DR_DOWN);}
+  const sc=1-.15*p,full=sp*(sideV?.3:.5),ang=full*tilt,ca=Math.cos(ang),sa=Math.sin(ang),af=Math.cos(full),sf=Math.sin(full);
+  const GP={x:g.x-cam.x,y:g.y-cam.y},HP={x:mx+ox-(sp*15*af-11*sf)*sc,y:sy-(sideV?52:42)};
+  const gx=GP.x+(HP.x-GP.x)*p,gy=GP.y+(HP.y-GP.y)*p-Math.sin(p*Math.PI)*10;
+  if(pass===(dir===3?0:1)){   // facing away: the generator, the stream and his arms all sit behind his sprite
+    if(d.st>=1)drGenSpr(gx,gy,sc,ang,g);
+    // the waterfall: a thick yellow stream from the low end of the tipped generator down into his mouth
+    if(d.st===2&&tilt>.6&&g.prog>0){const spx=gx+(sp*15*ca-11*sa)*sc,spy=gy+(sp*15*sa+11*ca)*sc,ln=my-spy;
+      if(ln>2){ctx.save();const N=Math.max(2,Math.ceil(ln/3)),sh=ln/N;
+        for(let i=0;i<N;i++){const q=i/N,cx=mx+(spx-mx)*Math.pow(1-q,1.6),y=Math.round(spy+i*sh),h=Math.ceil(sh)+1;
+          ctx.fillStyle='#e0a800';ctx.fillRect(Math.round(cx-4.5),y,9,h);ctx.fillStyle='#ffd23a';ctx.fillRect(Math.round(cx-3.5),y,7,h);ctx.fillStyle='#fff3a0';ctx.fillRect(Math.round(cx-1.5),y,3,h);}
+        for(let i=0;i<6;i++){const q=(pulse*2.6+i/6)%1,cx=mx+(spx-mx)*Math.pow(1-q,1.6);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(Math.round(cx-1.5+Math.sin(i*2.3)*1),Math.round(spy+q*ln),2,4);}
+        for(let i=0;i<7;i++){const q=(pulse*3.1+i*.37)%1,a2=i*1.9+Math.floor(pulse*3.1+i*.37)*2.1;ctx.fillStyle='rgba(255,215,60,'+(1-q)+')';ctx.fillRect(Math.round(mx+Math.cos(a2)*(3+q*9)),Math.round(my-q*9-2+Math.sin(a2)*2),2,2);}   // splash round the mouth
+        ctx.fillStyle='#ffd23a';ctx.fillRect(Math.round(spx-2),Math.round(spy-2),4,3);ctx.restore();}}
+  }
+  armPair(sx,sy,gx,gy+10*sc,1,pass);}
+
+/* ---- KICK / STAB A GENERATOR (Brycentrap kicks, the Red Knight stabs it with his greatsword).  The hit takes 8% off at once and the generator then regresses at 75% of a survivor's repair speed until someone works on it again. ---- */
+const GEN_REG=.75/GEN_T,SB_T=.9,SB_HIT=.5;   // a kick / stab takes 0.9s, the hit lands at 0.5s
+function sbStart(g){if(K.sb||K.dr||K.carry||K.gb||K.vault||K.brk||!g||g.done||g.prog<=0||g.reg)return;K.sb={g,t:0,hit:false,snd:false};lockSide(K,'g'+g.tx+','+g.ty,g.x,g.y,46,0,false);K.moved=false;}
+function sbTick(dt){const d=K.sb,g=d.g;d.t+=dt;K.moved=false;lockSide(K,'g'+g.tx+','+g.ty,g.x,g.y,46,dt,false);
+  if(!d.snd&&d.t>=SB_HIT-.1){d.snd=true;if(K.kc===1)slashSfx();else tone(140,.2,'sawtooth',.1,60);}
+  if(!d.hit&&d.t>=SB_HIT){d.hit=true;if(!g.done&&g.prog>0){g.prog=Math.max(0,g.prog-.08);if(g.prog>0)g.reg=true;}tone(K.kc===1?420:90,.16,'square',.18,K.kc===1?160:50);
+    for(let i=0;i<12;i++){const a=Math.random()*6.283,v=40+Math.random()*150;fxAdd(g.x,g.y,Math.cos(a)*v,Math.sin(a)*v-30,.3+Math.random()*.3,['#ffd23a','#fff2b0','#ff9d1a','#c8c8d0'][i%4],2+(i%2));}}
+  if(d.t>=SB_T){K.sb=null;K.cd=.3;}}
+function sbOff(t){const e=q=>1-Math.pow(1-Math.max(0,Math.min(1,q)),3);   // 0 = raised, 1 = blade driven into the generator
+  if(t<SB_HIT-.1)return e(t/(SB_HIT-.1))*-.0;if(t<SB_HIT)return (t-(SB_HIT-.1))/.1;if(t<SB_HIT+.15)return 1;return Math.max(0,1-(t-SB_HIT-.15)/(SB_T-SB_HIT-.15));}
+function drawStab(){const d=K.sb,g=d.g;if(K.kc!==1||K.dir===3||!(isVis(K.x,K.y)||P===K))return;
+  const a=Math.hypot(K.fx||0,K.fy||0)>.01?Math.atan2(K.fy,K.fx):Math.PI/2,o=sbOff(d.t),off=-14+16*o;
+  let hx=K.x-cam.x+Math.cos(a)*off,hy=K.y-cam.y-12+Math.sin(a)*off;   // the blade comes out of the middle of his body
+  if(Math.abs(Math.cos(a))>Math.abs(Math.sin(a)))hy=g.y-cam.y-3;else hx=g.x-cam.x;   // and runs dead straight at the middle of the generator
+  const th=a;   // dead straight out from him, no tilt
+  ctx.save();ctx.beginPath();ctx.rect(0,0,VW,VH);ctx.rect(g.tx*T-cam.x+5,g.ty*T-cam.y+7,38,34);ctx.clip('evenodd');   // the blade goes in UNDER the generator sprite
+  const ss=1;   // facing down the blade is drawn a little smaller, it looked too long over his front
+  ctx.save();ctx.translate(hx,hy);ctx.scale(ss,ss);ctx.translate(-hx,-hy);drawSwordAt(hx,hy,th,1);ctx.restore();
+  if(o>.5){ctx.globalCompositeOperation='lighter';const mx=hx+Math.cos(th)*40,my=hy+Math.sin(th)*40,g2=ctx.createRadialGradient(mx,my,2,mx,my,26);g2.addColorStop(0,'rgba(255,60,40,.6)');g2.addColorStop(1,'rgba(255,20,20,0)');ctx.fillStyle=g2;ctx.fillRect(mx-28,my-28,56,56);}
+  ctx.restore();}
+
+/* ---- LIL JIMBOB: EAT A PALLET.  Breaking a dropped pallet takes 3s: he grabs it, it turns into a taco and he eats it in five bites; survivors move 30% slower meanwhile, and his ride is ready afterwards. ---- */
+const eatBites=p=>p<.5?0:Math.min(5,1+Math.floor((p-.5)/.1));
+let tacoCv=null;
+function tacoSprite(bites){if(!tacoCv){tacoCv=document.createElement('canvas');tacoCv.width=44;tacoCv.height=32;}
+  const g=tacoCv.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,44,32);
+  const cols=['#4cbf3a','#d83a2a','#6b3a1a','#4cbf3a','#e6d34a','#d83a2a','#4cbf3a'];   // fillings poking out along the top of the shell
+  cols.forEach((c,i)=>{const an=Math.PI*(1.1+i*.133),x=22+Math.cos(an)*18,y=26+Math.sin(an)*18;g.fillStyle=c;g.beginPath();g.arc(x,y,4.2,0,7);g.fill();});
+  g.fillStyle='#8a5a10';g.beginPath();g.arc(22,26,18,Math.PI,0);g.closePath();g.fill();   // shell: a dome with a flat bottom
+  g.fillStyle='#f0be4e';g.beginPath();g.arc(22,26,15.5,Math.PI,0);g.closePath();g.fill();
+  g.fillStyle='#d99a2c';g.fillRect(6.5,23.5,31,2.5);g.fillStyle='#fbd77a';g.beginPath();g.arc(22,26,11,Math.PI*1.1,Math.PI*1.5);g.lineWidth=2;g.strokeStyle='#fbd77a';g.stroke();
+  g.globalCompositeOperation='destination-out';
+  [[40,24,9],[4,24,9],[31,6,8],[13,6,8],[22,16,13]].slice(0,bites).forEach(([x,y,r])=>{g.beginPath();g.arc(x,y,r,0,7);g.fill();});
+  g.globalCompositeOperation='source-over';return tacoCv;}
+function drawPalletSpr(cx,cy,rot,sc,vert){ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.scale(sc,sc);const w=vert?18:46,h=vert?46:18;
+  ctx.fillStyle='#5a0707';ctx.fillRect(-w/2,-h/2,w,h);ctx.strokeStyle='#2a0303';ctx.lineWidth=2;ctx.beginPath();
+  for(let i=1;i<4;i++){if(vert){ctx.moveTo(-w/2,-h/2+i*h/4);ctx.lineTo(w/2,-h/2+i*h/4);}else{ctx.moveTo(-w/2+i*w/4,-h/2);ctx.lineTo(-w/2+i*w/4,h/2);}}ctx.stroke();ctx.restore();}
+function eatDraw(pass){const b=K.brk;if(!b||!(isVis(K.x,K.y)||P===K))return;
+  const p=Math.min(1,K.brkP/breakT()),dir=K.dir,sx=K.x-cam.x,sy=K.y-cam.y-8+(K.vOff||0),ease=q=>1-Math.pow(1-Math.max(0,Math.min(1,q)),3);
+  const PX=(b.tx+.5)*T-cam.x,PY=(b.ty+.5)*T-cam.y,vert=cross[b.ty*MW+b.tx]!=='y';
+  const mx=sx+(dir===1?-15:dir===2?15:0),my=sy+(dir===0?4:0),Hx=mx+(dir===1?-10:dir===2?10:0),Hy=dir===3?sy-34:(dir===0?sy+10:sy-6);
+  let ox=PX,oy=PY,show=null;
+  if(p<.1){ox=sx+(PX-sx)*ease(p/.1)*.0+PX*0;}   // reaching: the arms stretch out to the pallet
+  const reach=p<.1?ease(p/.1):1;
+  if(p>=.1&&p<.42){const q=ease((p-.1)/.15);ox=PX+(Hx-PX)*q;oy=PY+(Hy-PY)*q-Math.sin(q*Math.PI)*12;}
+  else if(p>=.42){const q=ease((p-.42)/.08);ox=Hx+(mx-Hx)*q*(dir===0||dir===3?0:.6);oy=Hy+(my+(dir===0?6:0)-Hy)*q*(dir===3?0:.5);}
+  if(pass===(dir===3?0:1)){
+    if(p>=.1&&p<.25)drawPalletSpr(ox,oy,0,1,vert);
+    else if(p>=.25&&p<.42){const q=(p-.25)/.17,sc=1+.3*Math.sin(q*Math.PI);ctx.globalAlpha=1-q;drawPalletSpr(ox,oy,q*6.283,sc,vert);ctx.globalAlpha=q;ctx.save();ctx.translate(ox,oy);ctx.rotate(q*6.283);ctx.scale(sc,sc);ctx.drawImage(tacoSprite(0),-22,-20);ctx.restore();ctx.globalAlpha=1;
+      if(Math.random()<.5)fxAdd(ox+cam.x+(Math.random()-.5)*30,oy+cam.y+(Math.random()-.5)*20,(Math.random()-.5)*60,-30,.4,['#ffd23a','#fff2b0','#4cbf3a','#d83a2a'][Math.floor(Math.random()*4)],2);}
+    else if(p>=.42&&p<.9){const bt=eatBites(p);ctx.drawImage(tacoSprite(bt),Math.round(ox-22),Math.round(oy-20));
+      if(bt>(K._bt||0)){for(let i=0;i<10;i++)fxAdd(mx+cam.x,my+cam.y,(Math.random()-.5)*90,-20-Math.random()*50,.4+Math.random()*.3,['#f0be4e','#4cbf3a','#d83a2a','#6b3a1a'][i%4],2);}K._bt=bt;}
+    if(p<.1||p>=.1&&p<.9||false){}
+  }
+  if(p<.9||pass===(dir===3?0:1))armPair(sx,sy,p<.1?sx+(PX-sx)*reach:ox,p<.1?sy+(PY-sy)*reach:oy+6,1,pass);}
+/* ---- LIL JIMBOB: EAT A SURVIVOR.  Picking up someone who is already on their death hook (2 hooks) skips the hook entirely: he grabs them, they turn into a taco exactly like a pallet does, he eats them in five bites, and they die (then spectate). ---- */
+const EAT_T=4;
+function eaStart(s){snapVault(s);freeTrap(s);s.gun=null;s.hookNear=0;s.healing=null;s.working=null;s.ptSelf=false;s.vOff=0;s.state='eaten';
+  const dx=s.x-K.x,dy=s.y-K.y,l=Math.hypot(dx,dy);if(l>4){K.fx=dx/l;K.fy=dy/l;}K.dir=Math.abs(K.fx)>Math.abs(K.fy)?(K.fx>0?2:1):(K.fy>0?0:3);
+  K.ea={s,t:0,px:s.x,py:s.y};K._eb=0;K._bt=0;K.moved=false;tone(240,.14,'sawtooth',.12,520);say('Lil Jimbob is eating '+s.name+'!',4);}
+function eaTick(dt){const e=K.ea,s=e.s;e.t+=dt;K.moved=false;
+  if(!s||s.state!=='eaten'){K.ea=null;return;}
+  if(K.stun>0){s.state='down';s.hp=0;s.healP=0;K.ea=null;return;}   // stunned mid-meal: he drops them
+  const p=Math.min(1,e.t/EAT_T),bt=eatBites(p);if(bt>(K._eb||0))tone(120+Math.random()*50,.14,'square',.16,60);K._eb=bt;
+  if(p>=1){K.ea=null;K._eb=0;K._bt=0;killSurv(s);say('Lil Jimbob ate '+s.name+'!',4);tone(300,.2,'triangle',.14,600);if(K.rd){K.rd.cd=0;K.rd.slow=0;}K.cd=1;}}
+function eaDraw(pass){const e=K.ea;if(!e||!(isVis(K.x,K.y)||P===K||P===e.s))return;const s=e.s;
+  const p=Math.min(1,e.t/EAT_T),dir=K.dir,sx=K.x-cam.x,sy=K.y-cam.y-8+(K.vOff||0),ease=q=>1-Math.pow(1-Math.max(0,Math.min(1,q)),3);
+  const PX=e.px-cam.x,PY=e.py-cam.y;
+  const mx=sx+(dir===1?-15:dir===2?15:0),my=sy+(dir===0?4:0),Hx=mx+(dir===1?-10:dir===2?10:0),Hy=dir===3?sy-34:(dir===0?sy+10:sy-6);
+  let ox=PX,oy=PY;const reach=p<.1?ease(p/.1):1;
+  if(p>=.1&&p<.42){const q=ease((p-.1)/.15);ox=PX+(Hx-PX)*q;oy=PY+(Hy-PY)*q-Math.sin(q*Math.PI)*12;}
+  else if(p>=.42){const q=ease((p-.42)/.08);ox=Hx+(mx-Hx)*q*(dir===0||dir===3?0:.6);oy=Hy+(my+(dir===0?6:0)-Hy)*q*(dir===3?0:.5);}
+  if(pass===(dir===3?0:1)){
+    const body=(rot,sc,al)=>{ctx.save();ctx.globalAlpha=al;ctx.translate(ox,oy);ctx.rotate(rot);ctx.scale(sc,sc);ctx.translate(-ox,-oy);
+      drawChar(Object.assign({},s,{x:ox+cam.x,y:oy+cam.y+4,dir:0,moved:false,vOff:0,state:'ok'}),1.1);ctx.restore();};
+    if(p<.1)body(Math.PI/2,1,1);                                   // still lying where he found them while the arms reach out
+    else if(p<.25)body(Math.sin(pulse*18)*.12,1,1);                // lifted, wriggling
+    else if(p<.42){const q=(p-.25)/.17,sc=1+.3*Math.sin(q*Math.PI);body(q*6.283,sc*(1-q*.35),1-q);        // spins and turns into a taco, same as a pallet
+      ctx.save();ctx.globalAlpha=q;ctx.translate(ox,oy);ctx.rotate(q*6.283);ctx.scale(sc,sc);ctx.drawImage(tacoSprite(0),-22,-20);ctx.restore();ctx.globalAlpha=1;
+      if(Math.random()<.5)fxAdd(ox+cam.x+(Math.random()-.5)*30,oy+cam.y+(Math.random()-.5)*20,(Math.random()-.5)*60,-30,.4,['#ffd23a','#fff2b0','#4cbf3a','#d83a2a'][Math.floor(Math.random()*4)],2);}
+    else if(p<.9){const bt=eatBites(p);ctx.drawImage(tacoSprite(bt),Math.round(ox-22),Math.round(oy-20));
+      if(bt>(K._bt||0)){for(let i=0;i<10;i++)fxAdd(mx+cam.x,my+cam.y,(Math.random()-.5)*90,-20-Math.random()*50,.4+Math.random()*.3,['#f0be4e','#4cbf3a','#d83a2a','#6b3a1a'][i%4],2);}K._bt=bt;}
+  }
+  if(p<.9||pass===(dir===3?0:1))armPair(sx,sy,p<.1?sx+(PX-sx)*reach:ox,p<.1?sy+(PY-sy)*reach:oy+6,1,pass);}
+/* ---- RED KNIGHT: SLICE A PALLET.  Breaking a dropped pallet: he faces it, cuts it twice with his sword (an X), and the four pieces fall apart. ---- */
+const KN_CUT1=.27,KN_CUT2=.59;   // fractions of the break time at which each cut lands
+function knSliceTick(k,b){const fx=(b.tx+.5)*T-k.x,fy=(b.ty+.5)*T-k.y,l=Math.hypot(fx,fy)||1;k.fx=fx/l;k.fy=fy/l;k.dir=Math.abs(fx)>Math.abs(fy)?(fx>0?2:1):(fy>0?0:3);
+  const p=k.brkP/breakT(),ss=k._ss||0;
+  if(p>=.2&&ss<1){k._ss=1;slashSfx();}
+  if(p>=KN_CUT1&&ss<2){k._ss=2;tone(420,.1,'square',.16,160);}
+  if(p>=.52&&ss<3){k._ss=3;slashSfx();}
+  if(p>=KN_CUT2&&ss<4){k._ss=4;tone(420,.12,'square',.18,120);}}
+function sliceAngle(w,p){   // sword angle through the two cuts: raise, cut \, raise, cut /, lower
+  const a=Math.atan2(K.fy||1,K.fx||0),ez=q=>q<=0?0:q>=1?1:q*q*(3-2*q),mix=(x,y,q)=>x+(y-x)*ez(q);
+  if(p<.14)return{th:mix(w.d.r,a-1.25,p/.14),a,tr:null};
+  if(p<.34)return{th:mix(a-1.25,a+.55,(p-.14)/.2),a,tr:[a-1.25,(p-.14)/.2,1]};
+  if(p<.46)return{th:mix(a+.55,a+1.25,(p-.34)/.12),a,tr:null};
+  if(p<.66)return{th:mix(a+1.25,a-.55,(p-.46)/.2),a,tr:[a+1.25,(p-.46)/.2,2]};
+  if(p<.85)return{th:mix(a-.55,w.d.r,(p-.66)/.19),a,tr:null};
+  return{th:w.d.r,a,tr:null};}
+function drawSliceSword(w){const p=Math.min(1,K.brkP/breakT()),sa=sliceAngle(w,p),hx=w.hx,hy=w.hy;
+  if(sa.tr){const f=1-Math.max(0,Math.min(1,sa.tr[1]));ctx.save();ctx.globalCompositeOperation='lighter';
+    const gr=ctx.createRadialGradient(hx,hy,6,hx,hy,56);gr.addColorStop(0,'rgba(255,30,30,0)');gr.addColorStop(.6,'rgba(255,30,30,'+(.45+.25*f)+')');gr.addColorStop(1,'rgba(255,60,40,'+(.7+.2*f)+')');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(hx,hy);ctx.arc(hx,hy,56,sa.tr[0],sa.th,sa.th<sa.tr[0]);ctx.closePath();ctx.fill();ctx.globalCompositeOperation='source-over';
+    ctx.lineCap='butt';ctx.strokeStyle='rgba(255,70,55,.75)';ctx.lineWidth=8;ctx.beginPath();ctx.arc(hx,hy,46,sa.tr[0],sa.th,sa.th<sa.tr[0]);ctx.stroke();
+    ctx.strokeStyle='rgba(255,200,180,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(hx,hy,54,sa.th-(sa.th<sa.tr[0]?-.5:.5),sa.th,sa.th<sa.tr[0]);ctx.stroke();ctx.restore();
+    drawSwordAt(hx,hy,sa.th-(sa.th<sa.tr[0]?-.45:.45),.25);}
+  ctx.save();ctx.globalCompositeOperation='lighter';const mx=hx+Math.cos(sa.th)*34,my=hy+Math.sin(sa.th)*34,g2=ctx.createRadialGradient(mx,my,3,mx,my,34);g2.addColorStop(0,'rgba(255,40,40,.55)');g2.addColorStop(1,'rgba(255,20,20,0)');ctx.fillStyle=g2;ctx.fillRect(mx-36,my-36,72,72);ctx.restore();
+  drawSwordAt(hx,hy,sa.th,1);}
+function drawSlicedPallet(sx,sy,p,cr){
+  const hz=cr==='y',rw=hz?T-2:18,rh=hz?18:T-2,x0=sx+(hz?1:T/2-9),y0=sy+(hz?T/2-9:1),cx=x0+rw/2,cy=y0+rh/2;
+  const plank=()=>{ctx.fillStyle='#5a0707';ctx.fillRect(x0,y0,rw,rh);ctx.strokeStyle='#2a0303';ctx.lineWidth=2;for(let i=1;i<4;i++){ctx.beginPath();if(hz){ctx.moveTo(sx+i*12,y0);ctx.lineTo(sx+i*12,y0+rh);}else{ctx.moveTo(x0,sy+i*12);ctx.lineTo(x0+rw,sy+i*12);}ctx.stroke();}};
+  const wx=(K.brk.tx+.5)*T,wy=(K.brk.ty+.5)*T;
+  if(p>=KN_CUT1&&(K._sl|0)<1){K._sl=1;for(let i=0;i<9;i++)fxAdd(wx+(Math.random()-.5)*20,wy+(Math.random()-.5)*14,(Math.random()-.5)*110,-20-Math.random()*60,.35+Math.random()*.25,['#ff6a3a','#ffd23a','#fff2d0'][i%3],2);}
+  if(p>=KN_CUT2&&(K._sl|0)<2){K._sl=2;for(let i=0;i<14;i++)fxAdd(wx+(Math.random()-.5)*26,wy+(Math.random()-.5)*16,(Math.random()-.5)*150,-30-Math.random()*70,.4+Math.random()*.3,['#ff6a3a','#ffd23a','#fff2d0','#7a1010'][i%4],2);}
+  if(p<KN_CUT2){const sh=p>=KN_CUT1?Math.sin(pulse*60)*.8:0;ctx.save();ctx.translate(sh,0);plank();
+    if(p>=KN_CUT1){ctx.strokeStyle='rgba(255,235,210,.95)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+rw,y0+rh);ctx.stroke();ctx.strokeStyle='rgba(255,70,40,.55)';ctx.lineWidth=5;ctx.globalCompositeOperation='lighter';ctx.stroke();ctx.globalCompositeOperation='source-over';}
+    ctx.restore();return;}
+  const t=Math.min(1,(p-KN_CUT2)/(1-KN_CUT2)),e=1-Math.pow(1-t,2),al=t<.6?1:Math.max(0,1-(t-.6)/.4);
+  const tris=[[[x0,y0],[x0+rw,y0],[cx,cy],0,-1],[[x0+rw,y0],[x0+rw,y0+rh],[cx,cy],1,0],[[x0+rw,y0+rh],[x0,y0+rh],[cx,cy],0,1],[[x0,y0+rh],[x0,y0],[cx,cy],-1,0]];
+  tris.forEach(([a,b,c,dx,dy],i)=>{ctx.save();ctx.globalAlpha=al;const ox=dx*(3+13*e),oy=dy*(3+13*e)+10*t*t;ctx.translate(cx+ox,cy+oy);ctx.rotate((i%2?1:-1)*.5*e*(dx||dy));ctx.translate(-cx,-cy);
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();ctx.clip();plank();
+    ctx.strokeStyle='rgba(255,230,200,.8)';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();});}
 const LUNGE_REACH=64;
 function armPair(sx,sy,tx,ty,e,pass){   // two plain black arms from the shoulders to one point.
   // Facing front or back the arms hang from the sides of him (like his sprite); facing back they sit behind his sprite (drawn pass 0, still over the survivor), otherwise they are drawn on top (pass 1).
@@ -1359,7 +1521,7 @@ function armPair(sx,sy,tx,ty,e,pass){   // two plain black arms from the shoulde
   ctx.restore();}
 function lungeLen(atk){return LUNGE_REACH*(atk>.1?(1-Math.pow(1-Math.min(1,(.32-atk)/.22),3)):Math.max(0,atk/.1));}   // shoots out during the swing, snaps back after
 function drawGrabArms(pass){
-  if(state!=='play'||!K||K.kc!==2)return;const sx=K.x-cam.x,sy=K.y-cam.y-8+(K.vOff||0),g=K.gb;
+  if(state!=='play'||!K||K.kc!==2)return;if(K.ea){eaDraw(pass);return;}if(K.dr){drDraw(pass);return;}if(K.brk){eatDraw(pass);return;}const sx=K.x-cam.x,sy=K.y-cam.y-8+(K.vOff||0),g=K.gb;
   if(!g){if(K.atk>0&&!ridden()&&(isVis(K.x,K.y)||P===K)){const L=lungeLen(K.atk);if(L>2)armPair(sx,sy,sx+(K.fx||0)*L,sy+(K.fy||0)*L,1,pass);}return;}
   const s=g.s;if(!s||!(isVis(K.x,K.y)||isVis(s.x,s.y)||P===K))return;
   const tx=s.x-cam.x,ty=s.y-cam.y+(s.vOff||0)-8,lx=sx+(g.fx||0)*(g.l0||0),ly=sy+(g.fy||0)*(g.l0||0);
@@ -1373,13 +1535,13 @@ function kInsideHit(){let best=null,bd=1e9;SURV.forEach(s=>{if(s.state!=='ok')re
 function kResolve(){let best=null,bd=1e9;SURV.forEach(s=>{if(s.state!=='ok')return;const d=dist(K,s);if(d>68)return;
   const dot=((s.x-K.x)*K.fx+(s.y-K.y)*K.fy)/(d||1);if(d>K_BODY&&dot<.25)return;if(d<bd){bd=d;best=s;}});if(best)kStrike(best);}
 function snapVault(s){if(s.vault){s.x=s.vault.ex;s.y=s.vault.ey;s.vault=null;s.vOff=0;}}
-function kPickup(s){snapVault(s);s.ptSelf=false;K.carry=s;s.state='carried';freeTrap(s);say('Carrying '+s.name);}
+function kPickup(s){if(K.kc===2&&s.hooks>=2){eaStart(s);return;}snapVault(s);s.ptSelf=false;K.carry=s;s.state='carried';freeTrap(s);say('Carrying '+s.name);}
 function kHook(hk){const s=K.carry;K.carry=null;s.hooks++;s.state='hooked';s.hookObj=hk;hk.occ=s;s.x=hk.x;s.y=hk.y+10;
   tone(120,.5,'sawtooth',.25,40);awardBP(K,'SAC',500,'Hooked '+s.name);if(s.hooks>=3){killSurv(s);return;}s.hookT=s.hooks===1?80:40;say(s.name+' was hooked ('+s.hooks+'/3)',5);}
 function kPlaceTrap(){if(K.kc===1||K.traps<=0||K.carry||K.vault)return;const tx=Math.floor(K.x/T),ty=Math.floor(K.y/T);
   if(traps.some(t=>t.on&&Math.hypot(t.x-K.x,t.y-K.y)<30))return;K.traps--;traps.push({x:K.x,y:K.y,on:true,armed:true,caught:null});tone(300,.1,'square',.1,200);}
 function kPickTrap(t){if(K.traps>=3||t.caught)return false;t.on=false;K.traps++;return true;}
-function kBreak(tx,ty){K.brk={tx,ty};K.brkP=0;}
+function kBreak(tx,ty){K.brk={tx,ty};K.brkP=0;K._eb=0;K._bt=0;K._ss=0;K._sl=0;}
 function kNearest(fn,maxd){let b=null,bd=maxd;for(const o of fn){const d=Math.hypot(o.x-K.x,o.y-K.y);if(d<bd){bd=d;b=o;}}return b;}
 
 /* =================== BOT AI =================== */
@@ -1461,7 +1623,7 @@ function kShortcut(goal,sp,dt){const k=K,b=k.scBrk;
   const sx=Math.floor(k.x/T),sy=Math.floor(k.y/T),pd=bfs(sx,sy,goal,'kd');if(!pd)return false;
   const d=pd.find(n=>grid[n.ty][n.tx]==='D');if(!d)return false;
   const pn=bfs(sx,sy,goal,'k');
-  if(!pn||(pn.length-pd.length)*T/sp>BREAK_T+.3)k.scBrk={tx:d.tx,ty:d.ty};
+  if(!pn||(pn.length-pd.length)*T/sp>breakT()+.3)k.scBrk={tx:d.tx,ty:d.ty};
   return false;}
 function botKiller(dt){
   const k=K;if(k.stun>0||k.vault||k.atk>0)return;
@@ -1497,7 +1659,7 @@ function botKiller(dt){
   if(k.wait>0){k.wait-=dt;return;}
   if(!k.gen||k.gen.done||Math.random()<.0008){const al=gens.filter(g=>!g.done);k.gen=al[Math.floor(Math.random()*al.length)]||null;}
   const g=k.gen;if(!g)return;
-  if(dist(k,g)<70){if(k.traps>0&&Math.random()<.6)kPlaceTrap();if(g.prog>0&&!g.done){g.prog=Math.max(0,g.prog-.12);}k.wait=1.6;k.gen=null;return;}
+  if(dist(k,g)<70){if(k.traps>0&&Math.random()<.6)kPlaceTrap();if(g.prog>0&&!g.done){if(k.kc===2&&!(k.rd&&k.rd.st>0)){k.wait=1.6;k.gen=null;drStart(g,true);return;}if(!g.reg){k.wait=1.6;k.gen=null;sbStart(g);return;}}k.wait=1.6;k.gen=null;return;}
   const r=goTo(k,'PG'+g.tx+','+g.ty,adj(g),'k',sp,dt,g);if(r==='none'){k.gen=null;}
 }
 function findNearD(k,r,n){n=n||3;let b=null,bd=r;for(let y=Math.floor(k.y/T)-n;y<=Math.floor(k.y/T)+n;y++)for(let x=Math.floor(k.x/T)-n;x<=Math.floor(k.x/T)+n;x++){if(grid[y]&&grid[y][x]==='D'){const d=Math.hypot((x+.5)*T-k.x,(y+.5)*T-k.y);if(d<bd){bd=d;b={tx:x,ty:y};}}}return b;}
@@ -1524,7 +1686,7 @@ function killerContext(){
   let best=null,bd=1e9;const cand=(d,o)=>{if(d<bd){bd=d;best=o;}};
   if(K.carry){hooks.forEach(h=>{if(!h.occ){const d=dist(K,h);if(d<70)cand(d-30,{kind:'hook',obj:h,hold:false,label:'ACT: hook survivor'});}});return best;}
   SURV.forEach(s=>{if(s.state==='down'){const d=dist(K,s);if(d<54)cand(d-40,{kind:'pickup',obj:s,hold:false,label:'ACT: pick up '+s.name});}});
-  gens.forEach(g=>{if(!g.done&&g.prog>0){const d=dist(K,g);if(d<70)cand(d,{kind:'kick',obj:g,hold:true,label:'Hold ACT: damage generator'});}});
+  gens.forEach(g=>{if(!g.done&&g.prog>0&&(!g.reg||K.kc===2)){const d=dist(K,g);if(d<70)cand(d,{kind:'kick',obj:g,hold:true,label:K.kc===1?'Hold ACT: stab generator':K.kc===2?'Hold ACT: drink generator':'Hold ACT: kick generator'});}});
   traps.forEach(t=>{if(t.on&&K.traps<3&&!t.caught){const d=dist(K,t);if(d<40)cand(d-20,{kind:'trap',obj:t,hold:false,label:'ACT: pick up trap'});}});
   const tx0=Math.floor(K.x/T),ty0=Math.floor(K.y/T);
   for(let y=ty0-1;y<=ty0+1;y++)for(let x=tx0-1;x<=tx0+1;x++){const c=grid[y]&&grid[y][x];if(c!=='W'&&c!=='D')continue;const d=Math.hypot((x+.5)*T-K.x,(y+.5)*T-K.y);if(d>66)continue;
@@ -1555,7 +1717,7 @@ function playerKiller(dt){
   const c=killerContext();if(loc)ctxAct=c;
   if(k.brk){if(!I.e||!c||c.kind!=='break'){k.brk=null;}return;}
   if(!c)return;
-  if(c.hold){if(I.e){if(c.kind==='kick'){c.obj.prog=Math.max(0,c.obj.prog-.15*dt);}else if(c.kind==='break'){kBreak(c.tx,c.ty);}}}
+  if(c.hold){if(I.e){if(c.kind==='kick'){if(k.kc===2)drStart(c.obj,false);else sbStart(c.obj);}else if(c.kind==='break'){kBreak(c.tx,c.ty);}}}
   else if(I.ePress){if(c.kind==='hook')kHook(c.obj);else if(c.kind==='pickup')kPickup(c.obj);else if(c.kind==='trap')kPickTrap(c.obj);else if(c.kind==='vault')tryVault(k,c.tx,c.ty);}
 }
 
@@ -1566,6 +1728,7 @@ function updSurv(s,dt){
   s.moved=false;s.working=null;if(s.fire>0)s.fire-=dt;if(s.haste>0)s.haste-=dt;if(s.ptBoost>0)s.ptBoost-=dt;if(s.jumpT>0){s.jumpT-=dt;s.vOff=s.jumpT>0?-Math.sin((1-s.jumpT/.45)*Math.PI)*18:0;}
   if(K.gb&&K.gb.s===s){s.moved=false;return;}
   if(s.state==='hooked'){s.hookT-=dt;if(s.hooks===1&&s.hookT<=40){s.hooks=2;say(s.name+' is struggling!',4);}if(s.hookT<=0)killSurv(s);else hookTick(s,dt);return;}
+  if(s.state==='eaten'){s.moved=false;return;}
   if(s.state==='carried'){s.x=K.x;s.y=K.y-4;return;}
   if(s.state==='dead'||s.state==='escaped')return;
   if(s.bot)botSurv(s,dt);else playerSurv(s,dt);
@@ -1576,10 +1739,13 @@ function updSurv(s,dt){
 }
 function updKiller(dt){
   const k=K;k.moved=false;if(k.cd>0)k.cd-=dt;fkTick(dt);rideTick(dt);
-  if(k.stun>0){if(k.gb)gbEnd(false);k.stun-=dt;return;}
+  if(k.stun>0){if(k.gb)gbEnd(false);k.dr=null;k.sb=null;k.stun-=dt;return;}
+  if(k.ea){eaTick(dt);return;}
   if(k.gb){gbTick(dt);return;}
+  if(k.dr){drTick(dt);return;}
+  if(k.sb){sbTick(dt);return;}
   if(k.vault){stepVault(k,dt);return;}
-  if(k.brk){const b=k.brk;k.brkP+=dt;if(k.bot&&false){}if(k.brkP>=BREAK_T){grid[b.ty][b.tx]='.';k.brk=null;awardBP(K,'BRU',150,'Pallet broken');say('Pallet destroyed',3);tone(90,.3,'sawtooth',.2,40);}else if(!k.bot&&!inp.e){}return;}
+  if(k.brk){const b=k.brk;k.brkP+=dt;k.moved=false;if(k.kc===1)knSliceTick(k,b);if(k.kc===2){const fx=(b.tx+.5)*T-k.x,fy=(b.ty+.5)*T-k.y,l=Math.hypot(fx,fy)||1;k.fx=fx/l;k.fy=fy/l;k.dir=Math.abs(fx)>Math.abs(fy)?(fx>0?2:1):(fy>0?0:3);const bt=eatBites(k.brkP/breakT());if(bt>(k._eb||0))tone(120+Math.random()*50,.14,'square',.16,60);k._eb=bt;}if(k.brkP>=breakT()){grid[b.ty][b.tx]='.';k.brk=null;awardBP(K,'BRU',150,'Pallet broken');if(k.kc===2){say('Lil Jimbob ate the pallet!',3);tone(300,.2,'triangle',.14,600);if(k.rd){k.rd.cd=0;k.rd.slow=0;}}else{say('Pallet destroyed',3);tone(90,.3,'sawtooth',.2,40);}}else if(!k.bot&&!inp.e){}return;}
   if(k.atk>0){k.atk-=dt;{const ls=ridden()?Math.max(170,k.rd.sp):170;moveEnt(k,k.fx*ls*dt,k.fy*ls*dt,13);}k.moved=true;if(k.atk<=.1&&!k.hitDone){k.hitDone=true;kResolve();}if(k.atk<=0)k.cd=k.didHit?1.5:.8;return;}   // recovery after a swing: 1.5s on a hit, 0.8s on a miss
   if(ridden()&&!k.bot)rideKiller(dt);else if(k.bot)botKiller(dt);else playerKiller(dt);
   if(k.carry){k.carry.x=k.x;k.carry.y=k.y-4;}
@@ -1588,7 +1754,7 @@ function updKiller(dt){
 }
 // vision
 const NR=240,visD=new Float32Array(NR),VR=640;let vx0=0,vy0=0,vOn=false;
-function viewer(){if(P&&(P.state==='ok'||P.state==='down'||P.state==='carried'||P.state==='hooked'||P===K))return P;return SURV.find(s=>s.state==='ok'||s.state==='down'||s.state==='hooked'||s.state==='carried')||K;}
+function viewer(){if(P&&(P.state==='ok'||P.state==='down'||P.state==='carried'||P.state==='hooked'||P.state==='eaten'||P===K))return P;return SURV.find(s=>s.state==='ok'||s.state==='down'||s.state==='hooked'||s.state==='carried')||K;}
 function computeVis(px,py){vx0=px;vy0=py;
   for(let i=0;i<NR;i++){const a=i/NR*Math.PI*2,cx=Math.cos(a),cy=Math.sin(a);let d=0;for(;d<VR;d+=6){const tx=Math.floor((px+cx*d)/T),ty=Math.floor((py+cy*d)/T);if(tx>=0&&ty>=0&&tx<MW&&ty<MH)seen[ty*MW+tx]=1;if(losB(tx,ty))break;}visD[i]=Math.min(VR,d+16);}}
 function isVis(x,y){const dx=x-vx0,dy=y-vy0,d=Math.hypot(dx,dy);if(d>VR-20)return false;if(d<30)return true;let a=Math.atan2(dy,dx);if(a<0)a+=Math.PI*2;return d<=visD[Math.floor(a/(Math.PI*2)*NR+.5)%NR]-8;}
@@ -1620,6 +1786,7 @@ tpBind('tpKnear',()=>{const hk=hooks[0];K.tpOn=true;if(Math.hypot(K.x-hk.x,K.y-h
 tpBind('tpCamp',()=>{const d=SURV[1];if(d.state==='hooked')d.hookNear=(d.hookNear||0)+15;});
 tpBind('tpPal',()=>{const c=grid[26][30];grid[26][30]=c==='P'?'D':'P';tone(c==='P'?150:300,.2,'square',.2);});
 tpBind('tpWin',()=>{grid[21][30]='W';winVaults={};winBlocked={};});
+tpBind('tpGen10',()=>{const g=gens[0];if(!g||g.done)return;g.prog=Math.min(1,g.prog+.1);if(g.prog>=1){g.done=true;gensDone++;if(gensDone>=5&&!gatesOpen)openGates();}tone(520,.1,'square',.1);});
 tpBind('tpGens',()=>{gensDone=5;if(!gatesOpen)openGates();});
 tpBind('tpGate',()=>{gatesOpen=false;tpGateReset();});
 tpBind('tpHurt',()=>{const d=SURV[1];d.healP=0;d.hp=d.hp===1?2:1;d.state='ok';});
@@ -1667,6 +1834,7 @@ function update(dt){
   else if(testMode){time+=dt;if(P===K)updKiller(dt);else updSurv(P,dt);SURV.forEach(q=>{if(q.tpBot&&q!==P)updSurv(q,dt);});{const d=SURV[1];if(d.state==='hooked'&&d!==P){d.hookT=Math.max(d.hookT,60);updSurv(d,dt);}}winTick();}
   else{time+=dt;SURV.forEach(s=>updSurv(s,dt));updKiller(dt);winTick();chaseTick(dt);}
   if(state!=='play'){inp.ePress=inp.atk=inp.trap=false;inp.ft=null;return;}
+  if(NET.mode!=='client')gens.forEach(g=>{if(g.reg&&!g.done){g.prog=Math.max(0,g.prog-dt*GEN_REG);if(g.prog<=0)g.reg=false;}});   // a kicked generator slowly loses progress until a survivor works on it again
   healFxTick(dt);fxTick(dt);
   const v=viewer();computeVis(v.x,v.y);
   cam.x+=(Math.max(0,Math.min(MW*T-VW,v.x-VW/2))-cam.x)*Math.min(1,dt*9);cam.y+=(Math.max(0,Math.min(MH*T-VH,v.y-VH/2))-cam.y)*Math.min(1,dt*9);
@@ -1727,11 +1895,11 @@ function drawTile(tx,ty,showTraps){
     ctx.lineWidth=3;ctx.beginPath();if(cr==='y'){ctx.moveTo(sx+4,sy+T/2);ctx.lineTo(sx+T-4,sy+T/2);}else{ctx.moveTo(sx+T/2,sy+4);ctx.lineTo(sx+T/2,sy+T-4);}ctx.stroke();}
   else if(c==='P'){const cr=cross[ty*MW+tx];ctx.fillStyle='#8a0e0e';if(cr==='y')ctx.fillRect(sx+T/2-5,sy+3,10,T-6);else ctx.fillRect(sx+3,sy+T/2-5,T-6,10);
     ctx.fillStyle='#b01818';if(cr==='y')ctx.fillRect(sx+T/2-5,sy+3,3,T-6);else ctx.fillRect(sx+3,sy+T/2-5,T-6,3);}
-  else if(c==='D'){const cr=cross[ty*MW+tx];ctx.fillStyle='#5a0707';if(cr==='y')ctx.fillRect(sx+1,sy+T/2-9,T-2,18);else ctx.fillRect(sx+T/2-9,sy+1,18,T-2);
+  else if(c==='D'){if(K&&K.kc===1&&K.brk&&K.brk.tx===tx&&K.brk.ty===ty){drawSlicedPallet(sx,sy,Math.min(1,K.brkP/breakT()),cross[ty*MW+tx]);return;}if(K&&K.kc===2&&K.brk&&K.brk.tx===tx&&K.brk.ty===ty&&K.brkP/breakT()>=.1)return;const cr=cross[ty*MW+tx];ctx.fillStyle='#5a0707';if(cr==='y')ctx.fillRect(sx+1,sy+T/2-9,T-2,18);else ctx.fillRect(sx+T/2-9,sy+1,18,T-2);
     ctx.strokeStyle='#2a0303';ctx.lineWidth=2;for(let i=1;i<4;i++){ctx.beginPath();if(cr==='y'){ctx.moveTo(sx+i*12,sy+T/2-9);ctx.lineTo(sx+i*12,sy+T/2+9);}else{ctx.moveTo(sx+T/2-9,sy+i*12);ctx.lineTo(sx+T/2+9,sy+i*12);}ctx.stroke();}}
   else if(c==='b'){ctx.fillStyle='#2a2208';ctx.fillRect(sx+3,sy+3,T-6,T-6);ctx.strokeStyle='#7a6a14';ctx.lineWidth=3;ctx.strokeRect(sx+4.5,sy+4.5,T-9,T-9);
     ctx.strokeStyle='#4a3010';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(sx+6,sy+10);ctx.lineTo(sx+T-6,sy+T-10);ctx.moveTo(sx+6,sy+T-10);ctx.lineTo(sx+T-6,sy+10);ctx.stroke();}
-  else if(c==='g'){const g=gens.find(o=>o.tx===tx&&o.ty===ty);ctx.fillStyle='#2b2b30';ctx.fillRect(sx+5,sy+7,38,34);ctx.fillStyle=g.done?'#2fd05a':'#7a6a20';ctx.fillRect(sx+9,sy+11,30,11);
+  else if(c==='g'){const g=gens.find(o=>o.tx===tx&&o.ty===ty);if(K&&K.dr&&K.dr.g===g&&K.dr.st>=1)return;ctx.fillStyle='#2b2b30';ctx.fillRect(sx+5,sy+7,38,34);ctx.fillStyle=g.done?'#2fd05a':'#7a6a20';ctx.fillRect(sx+9,sy+11,30,11);
     ctx.fillStyle='#111';ctx.fillRect(sx+9,sy+27,30,8);ctx.fillStyle=g.done?'#7dff9c':'#ffd23a';ctx.fillRect(sx+9,sy+27,30*g.prog,8);ctx.strokeStyle='#666';ctx.lineWidth=1;ctx.strokeRect(sx+5.5,sy+7.5,37,33);}
   else if(c==='H'){ctx.fillStyle='#555';ctx.fillRect(sx+20,sy+8,8,34);ctx.fillStyle='#333';ctx.fillRect(sx+12,sy+38,24,6);ctx.strokeStyle='#c33';ctx.lineWidth=4;ctx.beginPath();ctx.arc(sx+24,sy+14,9,Math.PI*.1,Math.PI*1.1,true);ctx.stroke();}
 }
@@ -1940,7 +2108,7 @@ function drawReachArms(s,pass){
     ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(-4.6,-3.2,.9,6.4);
     ctx.restore();}}
 function drawSurv(s){
-  if(s.state==='dead'||s.state==='escaped')return;
+  if(s.state==='dead'||s.state==='escaped'||s.state==='eaten')return;
   if(!isVis(s.x,s.y)&&s!==viewer())return;
   drawShadow(s.x,s.y,14);
   if(s.trap)drawTrapIcon(s.x-cam.x,s.y-cam.y+8,true);
@@ -2011,12 +2179,15 @@ function drawKiller(){
     drawChar(Object.assign({},c,{x:K.x+12,y:K.y-18,dir:0,moved:false}),1);ctx.restore();}
   const kw=K.kc===1?kSwing():null,behind=false;
   if(behind)drawSwordAll(kw);   // seen from behind: sword is carried behind the sprite
+  if(K.sb&&K.dir===3)drawStab();
   drawGrabArms(0);   // facing away, his arms sit behind his sprite (but the survivor is drawn before him, so they stay over the survivor)
   {const rr=K.kc===2&&K.rd&&K.rd.st>0?K.rd:null,ov=K.vOff;if(rr){const p=rr.st===1?Math.min(1,rr.t/RIDE_MOUNT):1;K.vOff=(ov||0)-(rr.st===1?Math.sin(Math.min(1,Math.max(0,(p-.25)/.75))*Math.PI)*16:0);}if(rr&&rr.st===2&&RIDEIMG.width)rideSpr(1,K.dir,K.x-cam.x,K.y-cam.y+(K.vOff||0));else drawChar(K,1.35);K.vOff=ov;}
-  if(kw&&K.atk>0)drawSwordAll(kw);   // the greatsword only shows while he swings
+  if(K.sb&&K.dir!==3)drawStab();
+  if(kw&&K.brk&&K.atk<=0)drawSliceSword(kw);
+  else if(kw&&K.atk>0)drawSwordAll(kw);   // the greatsword only shows while he swings
   else if(K.atk>0&&K.kc!==2){ctx.strokeStyle='rgba(255,60,60,.8)';ctx.lineWidth=4;ctx.beginPath();const a=Math.atan2(K.fy,K.fx);ctx.arc(K.x-cam.x,K.y-cam.y,40,a-.9,a+.9);ctx.stroke();}
   if(K.stun>0){ctx.fillStyle='#ff0';ctx.font='bold 18px monospace';ctx.textAlign='center';ctx.fillText('* * *',K.x-cam.x,K.y-cam.y-64);}
-  if(K.brk){const p=Math.min(1,K.brkP/BREAK_T);ctx.fillStyle='#000a';ctx.fillRect(K.x-cam.x-24,K.y-cam.y-60,48,6);ctx.fillStyle='#c33';ctx.fillRect(K.x-cam.x-24,K.y-cam.y-60,48*p,6);}
+  if(K.brk){const p=Math.min(1,K.brkP/breakT());ctx.fillStyle='#000a';ctx.fillRect(K.x-cam.x-24,K.y-cam.y-60,48,6);ctx.fillStyle='#c33';ctx.fillRect(K.x-cam.x-24,K.y-cam.y-60,48*p,6);}
 }
 /* the ride: a little black-and-white board kart, drawn flat on the ground under him */
 function drawRide(){const r=K.rd,x=K.x-cam.x,y=K.y-cam.y+10,h=r.h,p=r.st===1?Math.min(1,r.t/RIDE_MOUNT):1;
@@ -2066,7 +2237,7 @@ function drawHUD(v){
   SURV.forEach((s,i)=>{const x=VW-214,y=8+i*50;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x,y,206,46);
     if(s.state==='dead')skull(x+4,y+4,38);else portrait(sprRow(s),x+4,y+4,38);
     ctx.textAlign='left';ctx.fillStyle=s.state==='dead'?'#777':uiCol(s);{const nt=s.name+(s===P&&playerRole==='surv'?' (YOU)':(!s.bot?' (PLAYER)':''));let fs=15;ctx.font='bold 15px monospace';while(fs>9&&ctx.measureText(nt).width>152){fs--;ctx.font='bold '+fs+'px monospace';}ctx.fillText(nt,x+48,y+17);}
-    ctx.font='12px monospace';ctx.fillStyle=(s.fire>0&&s.state==='ok')?'#ff9a3a':'#bbb';const st=s.state==='dead'?'DEAD':s.state==='escaped'?'ESCAPED':s.state==='hooked'?'HOOKED '+s.hooks+'/3':s.state==='down'?(playerRole==='killer'&&s.ptSelf?'INJURED':'DOWNED'):s.state==='carried'?'CARRIED':s.trap?'TRAPPED':(s.fire>0?'ON FIRE PLEASE HELP':(s.hp<2?'INJURED':'HEALTHY'));
+    ctx.font='12px monospace';ctx.fillStyle=(s.fire>0&&s.state==='ok')?'#ff9a3a':'#bbb';const st=s.state==='dead'?'DEAD':s.state==='escaped'?'ESCAPED':s.state==='hooked'?'HOOKED '+s.hooks+'/3':s.state==='down'?(playerRole==='killer'&&s.ptSelf?'INJURED':'DOWNED'):s.state==='carried'?'CARRIED':s.state==='eaten'?'BEING EATEN':s.trap?'TRAPPED':(s.fire>0?'ON FIRE PLEASE HELP':(s.hp<2?'INJURED':'HEALTHY'));
     if(s.state!=='hooked')ctx.fillText(st,x+48,y+33);
     if(s.state==='hooked'){ctx.fillStyle='#000';ctx.fillRect(x+48,y+25,150,10);ctx.fillStyle='#d11';ctx.fillRect(x+48,y+25,150*Math.max(0,s.hookT/80),10);ctx.fillStyle='#fff8';ctx.fillRect(x+48+75,y+24,2,12);}
   });
@@ -2076,7 +2247,7 @@ function drawHUD(v){
   if(playerRole==='killer'&&K.kc===0){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(VW/2-90,VH-48,180,38);ctx.textAlign='center';ctx.fillStyle='#ddd';ctx.font='bold 14px monospace';ctx.fillText('BEAR TRAPS  '+K.traps+' / 3',VW/2,VH-24);}
   // prompt
   if(ctxAct&&v===P){ctx.textAlign='center';ctx.font='bold 16px monospace';const w=ctx.measureText(ctxAct.label).width+22;const px=VW/2,py=VH-(playerRole==='killer'?70:62);ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(px-w/2,py-18,w,28);ctx.fillStyle='#fff';ctx.fillText(ctxAct.label,px,py+2);
-    let prog=-1;if(ctxAct.kind==='gen')prog=ctxAct.obj.prog;else if(ctxAct.kind==='unhook')prog=P.unhookP;else if(ctxAct.kind==='escape')prog=P.trapProg/100;else if(ctxAct.kind==='break'&&K.brk)prog=K.brkP/BREAK_T;else if(ctxAct.kind==='heal')prog=ctxAct.obj.healP||0;else if(ctxAct.kind==='helpup')prog=ctxAct.obj.helpP||0;else if(ctxAct.kind==='kick'||ctxAct.kind==='switch')prog=ctxAct.obj.prog;
+    let prog=-1;if(ctxAct.kind==='gen')prog=ctxAct.obj.prog;else if(ctxAct.kind==='unhook')prog=P.unhookP;else if(ctxAct.kind==='escape')prog=P.trapProg/100;else if(ctxAct.kind==='break'&&K.brk)prog=K.brkP/breakT();else if(ctxAct.kind==='heal')prog=ctxAct.obj.healP||0;else if(ctxAct.kind==='helpup')prog=ctxAct.obj.helpP||0;else if(ctxAct.kind==='kick'||ctxAct.kind==='switch')prog=ctxAct.obj.prog;
     if(prog>0){ctx.fillStyle='#000a';ctx.fillRect(px-80,py+14,160,10);ctx.fillStyle='#ffd23a';ctx.fillRect(px-80,py+14,160*prog,10);}}
   if(P&&P.trap&&P===v&&!ctxAct){}
   // spectate banner
