@@ -21,6 +21,7 @@ canvas{image-rendering:pixelated;display:block;background:#000;touch-action:none
 #mpj{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.84);align-items:center;justify-content:center;touch-action:auto}
 .mpbox{background:#1a0808;border:3px solid #c23;padding:18px 22px;text-align:center;font:bold 16px monospace;color:#fff;min-width:260px;-webkit-user-select:auto;user-select:auto}
 #mpcode{display:block;margin:12px auto;width:210px;font:bold 34px monospace;letter-spacing:8px;text-align:center;text-transform:uppercase;background:#000;color:#ffd23a;border:2px solid #c23;padding:6px 0 6px 8px;box-sizing:border-box;-webkit-user-select:text;user-select:text}
+#mpname{display:block;margin:10px auto 4px;width:250px;font:bold 20px monospace;text-align:center;background:#000;color:#fff;border:2px solid #c23;padding:8px 4px;box-sizing:border-box;-webkit-user-select:text;user-select:text}.mplab{font-size:12px;color:#b98a5a;margin-top:8px}
 .mprow{display:flex;gap:10px;justify-content:center}
 .mpbox button{font:bold 16px monospace;color:#fff;background:#5a1a10;border:2px solid #c23;padding:10px 18px;touch-action:manipulation}
 #mpmsg{margin-top:10px;font-size:13px;color:#ffd23a;min-height:16px}
@@ -28,7 +29,7 @@ canvas{image-rendering:pixelated;display:block;background:#000;touch-action:none
 #perk{display:none;position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(134px,calc(env(safe-area-inset-bottom) + 134px));width:64px;z-index:8;cursor:pointer;touch-action:none;text-align:center;user-select:none}#perk canvas{width:64px;height:64px;display:block}#perkl{font:bold 8px monospace;color:#ffb35a;text-shadow:0 1px 2px #000;margin-top:-4px}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="mpj"><div class="mpbox"><div>ENTER ROOM CODE</div><input id="mpcode" maxlength="5" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="-----"><div class="mprow"><button id="mpgo">JOIN</button><button id="mpno">CANCEL</button></div><div id="mpmsg"></div></div></div>
+<div id="mpj"><div class="mpbox"><div class="mplab">USERNAME</div><input id="mpname" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="YOUR NAME"><div id="mpcl"><div class="mplab">ENTER ROOM CODE</div><input id="mpcode" maxlength="5" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="-----"></div><div class="mprow"><button id="mpgo">JOIN</button><button id="mpno">CANCEL</button></div><div id="mpmsg"></div></div></div>
 <div id="tp"><button id="tpToggle">TEST MENU &#9662;</button><div id="tpBody"><div>TEMPLATE ROOM</div><div id="tpTplName" style="color:#fff;margin-bottom:2px">-</div><div style="display:flex;gap:4px;margin:0"><button id="tpPrev" style="margin:3px 0">&#9664;</button><button id="tpNext" style="margin:3px 0">&#9654;</button></div><button id="tpSpawn">SPAWN</button><button id="tpClear">CLEAR ROOM</button><button id="tpGo">GO TO ROOM</button><div style="margin:8px 0 2px">TEST ROOM</div><button id="tpPal">PALLET</button><button id="tpWin">RESET WINDOW</button><button id="tpHurt">INJURE DUMMY</button><button id="tpHook">HOOK DUMMY</button><button id="tpKnear">KILLER NEAR HOOK</button><button id="tpCamp">CAMP +15s</button><button id="tpBot">ADD BOT</button><button id="tpRmBot">REMOVE BOTS</button><button id="tpGens">POP GENS</button><button id="tpGate">RESET GATE</button><span id="tpInfo"></span><button id="tpKill">SPAWN KILLER</button><button id="tpDespawn">DESPAWN KILLER</button><button id="tpExit">EXIT</button></div></div>
 <div id="perk"><canvas id="perkc" width="96" height="96"></canvas><div id="perkl">PLOT TWIST</div></div>
 <div id="rot">Rotate your phone sideways<br>to play</div>
@@ -230,9 +231,10 @@ function randCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i
 // who plays what: the host picks the killer (a player, or a bot). Everyone else gets a survivor skin in join order; empty slots stay bots.
 function assign(){const n=NET.players.length+1;if(NET.kp!=='bot'&&NET.kp>=n)NET.kp='bot';let sv=0;const o=[];for(let i=0;i<n;i++)o.push(i===NET.kp?-1:sv++);return o;}
 // what a given participant is allowed to see in the lobby: survivors never see the killer, the killer sees everyone
-function viewList(v){const sl=assign(),vs=sl[v],L=[];sl.forEach((sk,i)=>{if(sk<0&&vs>=0)return;L.push({n:i===0?'HOST':'PLAYER '+(i+1),s:sk,me:i===v});});return L;}
+const pName=i=>{const nm=i===0?myName():(NET.players[i-1]&&NET.players[i-1].nm);return nm||(i===0?'HOST':'PLAYER '+(i+1));};
+function viewList(v){const sl=assign(),vs=sl[v],L=[];sl.forEach((sk,i)=>{if(sk<0&&vs>=0)return;L.push({n:pName(i),s:sk,me:i===v});});return L;}
 function killerOpts(){const n=NET.players.length+1,o=[];if(n<=4)o.push('bot');for(let i=0;i<n;i++)o.push(i);return o;}
-function killerLabel(){return NET.kp==='bot'?'BOT':NET.kp===0?'HOST (YOU)':'PLAYER '+(NET.kp+1);}
+function killerLabel(){return NET.kp==='bot'?'BOT':NET.kp===0?pName(0)+' (YOU)':pName(NET.kp);}
 function cycleKiller(d){const o=killerOpts();let i=o.indexOf(NET.kp);if(i<0)i=0;NET.kp=o[(i+d+o.length)%o.length];lobbyUpdate();}
 function lobbyUpdate(){const sl=assign();NET.players.forEach((p,j)=>netSend(p.conn,{t:'lobby',you:sl[j+1],list:viewList(j+1)}));}
 function netLeave(){const p=NET.peer;NET.mode='off';
@@ -257,7 +259,7 @@ function mkRoom(tries){
 function hostConn(c){
   c.on('open',()=>{
     if(NET.mode!=='host'||state!=='menu'||menuPage!=='lobbyH'||NET.players.length>=4){netSend(c,{t:'full'});setTimeout(()=>{try{c.close();}catch(e){}},400);return;}
-    NET.players.push({conn:c,pk:c._pk||null});if(NET.kp==='bot'&&NET.players.length>=4)NET.kp=NET.players.length;   // 5 people: someone has to be the killer
+    NET.players.push({conn:c,pk:c._pk||null,nm:c._nm||''});if(NET.kp==='bot'&&NET.players.length>=4)NET.kp=NET.players.length;   // 5 people: someone has to be the killer
     lobbyUpdate();});
   c.on('data',d=>hostRecv(c,d));
   c.on('close',()=>dropPlayer(c));c.on('error',()=>dropPlayer(c));
@@ -268,7 +270,7 @@ function dropPlayer(c){
   const e=[K,...SURV].find(x=>x&&x.net&&x.net.conn===c);if(e){e.net=null;e.bot=true;if(state==='play')say((e===K?'KILLER':e.name)+' disconnected - a bot took over');}
 }
 function hostRecv(c,d){
-  if(d&&d.t==='lo'){c._pk=d.pk==='plot'?'plot':null;const p=NET.players.find(x=>x.conn===c);if(p)p.pk=c._pk;return;}
+  if(d&&d.t==='lo'){c._pk=d.pk==='plot'?'plot':null;c._nm=cleanName(d.nm);const p=NET.players.find(x=>x.conn===c);if(p){p.pk=c._pk;p.nm=c._nm;lobbyUpdate();}return;}
   if(!d||d.t!=='in')return;const e=[K,...SURV].find(x=>x&&x.net&&x.net.conn===c);if(!e)return;const n=e.net;
   let mx=+d.mx||0,my=+d.my||0;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}
   n.inp.mx=mx;n.inp.my=my;n.inp.e=!!d.e;if(d.pe)n.inp.ePress=true;if(d.atk)n.inp.atk=true;if(d.tr)n.inp.trap=true;if(d.pk)n.inp.perk=true;n.ts=performance.now();
@@ -276,11 +278,11 @@ function hostRecv(c,d){
 function hostStart(){
   const sl=assign(),hostSlot=sl[0],sp=shuffle(SURV_AT),seed=(Math.random()*2147483647)|0,hs=[false,false,false,false];let hk=false;
   sl.forEach(k=>{if(k<0)hk=true;else hs[k]=true;});
-  const pk=[null,null,null,null];if(hostSlot>=0)pk[hostSlot]=localPerk();NET.players.forEach((p,j)=>{const k=sl[j+1];if(k>=0)pk[k]=p.pk||null;});
-  startMatch(hostSlot<0?'killer':'surv',{sp,hs,hk,seed,pk,me:hostSlot});
+  const nm=[null,null,null,null];if(hostSlot>=0&&myName())nm[hostSlot]=myName();NET.players.forEach((p,j)=>{const k=sl[j+1];if(k>=0&&p.nm)nm[k]=p.nm;});const pk=[null,null,null,null];if(hostSlot>=0)pk[hostSlot]=localPerk();NET.players.forEach((p,j)=>{const k=sl[j+1];if(k>=0)pk[k]=p.pk||null;});
+  startMatch(hostSlot<0?'killer':'surv',{sp,hs,hk,seed,pk,nm,me:hostSlot});
   NET.players.forEach((p,j)=>{const k=sl[j+1],e=k<0?K:SURV[k];
     e.net={conn:p.conn,ts:performance.now(),inp:{mx:0,my:0,e:false,ePress:false,atk:false,trap:false}};
-    netSend(p.conn,{t:'start',sp,hs,hk,seed,pk,me:k});});
+    netSend(p.conn,{t:'start',sp,hs,hk,seed,pk,nm,me:k});});
 }
 const sEnt=e=>[Math.round(e.x),Math.round(e.y),e.dir,e.moved?1:0,Math.round(e.fx*100)/100,Math.round(e.fy*100)/100,Math.round(e.vOff||0),e.vault?1:0];
 function hostBroadcast(dt){
@@ -295,12 +297,19 @@ function hostBroadcast(dt){
 
 /* ---- guest ---- */
 const mpj=document.getElementById('mpj'),mpcode=document.getElementById('mpcode'),mpmsg=document.getElementById('mpmsg');
-function openJoin(){menuPage='join';mpj.style.display='flex';mpmsg.textContent='';mpcode.value='';setTimeout(()=>mpcode.focus(),60);}
-function closeJoin(){mpj.style.display='none';mpcode.blur();}
-document.getElementById('mpgo').addEventListener('click',()=>{initAudio();joinGame(mpcode.value);});
-document.getElementById('mpno').addEventListener('click',()=>{netLeave();closeJoin();menuPage='mp';});
+const mpname=document.getElementById('mpname'),mpcl=document.getElementById('mpcl'),mpgo=document.getElementById('mpgo');let mpHost=false;
+const cleanName=v=>(v||'').replace(/[^A-Za-z0-9 _\-]/g,'').replace(/\s+/g,' ').trim().slice(0,12).toUpperCase();
+const myName=()=>cleanName(SAVE.name);
+function commitName(){const n=cleanName(mpname.value);SAVE.name=n;saveStore();return n;}
+function openJoin(host){mpHost=host===true;menuPage='join';mpj.style.display='flex';mpmsg.textContent='';mpcode.value='';mpname.value=myName();mpcl.style.display=mpHost?'none':'block';mpgo.textContent=mpHost?'HOST':'JOIN';setTimeout(()=>(mpname.value&&!mpHost?mpcode:mpname).focus(),60);}
+function goMP(){initAudio();commitName();if(mpHost){closeJoin();hostBegin();}else joinGame(mpcode.value);}
+mpname.addEventListener('input',()=>{const p=mpname.selectionStart;mpname.value=mpname.value.replace(/[^A-Za-z0-9 _\-]/g,'').toUpperCase();});
+mpname.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')goMP();});
+function closeJoin(){mpj.style.display='none';mpcode.blur();mpname.blur();}
+mpgo.addEventListener('click',goMP);
+document.getElementById('mpno').addEventListener('click',()=>{if(NET.mode!=='off')netLeave();closeJoin();menuPage='mp';});
 mpcode.addEventListener('input',()=>{mpcode.value=mpcode.value.toUpperCase().replace(/[^A-Z0-9]/g,'');});
-mpcode.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){initAudio();joinGame(mpcode.value);}});
+mpcode.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')goMP();});
 function joinGame(code){
   code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4){mpmsg.textContent='Enter the 5-character room code';return;}
   if(NET.mode!=='off')netLeave();NET.code=code;mpmsg.textContent='Connecting...';
@@ -312,7 +321,7 @@ function joinGame(code){
     peer.on('error',e=>{if(state==='play')return;clearTimeout(to);fail(e.type==='peer-unavailable'?'Room not found':'Network error ('+e.type+')');});
     peer.on('open',()=>{
       const c=peer.connect('dbb-'+code,{reliable:true,serialization:'json'});NET.hostConn=c;
-      c.on('open',()=>{clearTimeout(to);closeJoin();menuPage='lobbyG';NET.info=null;netSend(c,{t:'lo',pk:localPerk()});});
+      c.on('open',()=>{clearTimeout(to);closeJoin();menuPage='lobbyG';NET.info=null;netSend(c,{t:'lo',pk:localPerk(),nm:myName()});});
       c.on('data',clientRecv);c.on('close',hostGone);c.on('error',hostGone);});
   },()=>{mpmsg.textContent='Could not load networking (are you online?)';});
 }
@@ -322,7 +331,7 @@ function clientRecv(m){
   switch(m.t){
     case'lobby':NET.info={you:m.you,list:m.list};break;
     case'full':netLeave();closeJoin();state='menu';menuPage='mp';toast='Room is full or already started';toastT=3.5;break;
-    case'start':startMatch(m.me<0?'killer':'surv',{sp:m.sp,hs:m.hs,hk:m.hk,seed:m.seed,pk:m.pk,me:m.me});break;
+    case'start':startMatch(m.me<0?'killer':'surv',{sp:m.sp,hs:m.hs,hk:m.hk,seed:m.seed,pk:m.pk,nm:m.nm,me:m.me});break;
     case's':applySnap(m);break;
     case'say':if(m.so&&playerRole==='killer')break;msgs.push({t:m.m,life:m.l});if(msgs.length>4)msgs.shift();break;
     case'tn':tone(m.a[0],m.a[1],m.a[2],m.a[3],m.a[4],true);break;
@@ -374,7 +383,7 @@ function clientSim(dt){
   else if(P.state==='ok'&&!P.vt)ctxAct=survContext(P);
   else if(P.state==='hooked'&&P.gun&&!P.gun.shot)ctxAct={kind:'shoot',hold:false,label:'ACT: SHOOT'};
 }
-function menuSub(){return({main:'An asymmetrical horror game',role:'Choose your role',mp:'Online co-op - up to 5 players',hostrole:'Choose your role',join:'Join a friend\'s room',lobbyH:'Waiting for players...',lobbyG:'Connected - waiting for the host to start'})[menuPage]||'';}
+function menuSub(){return({main:'An asymmetrical horror game',role:'Choose your role',mp:'Online co-op - up to 5 players',hostrole:'Choose your role',join:(mpHost?'Host a room':'Join a friend\'s room'),lobbyH:'Waiting for players...',lobbyG:'Connected - waiting for the host to start'})[menuPage]||'';}
 function drawLobby(){drawMenuBP();
   ctx.textAlign='center';
   if(menuPage==='lobbyH'){
@@ -387,7 +396,7 @@ function drawLobby(){drawMenuBP();
     if(NET.info){ctx.fillStyle='#aaa';ctx.fillText('YOU PLAY AS',VW/2,200);ctx.fillStyle='#ffd23a';ctx.font='bold 40px monospace';ctx.fillText(slotName(NET.info.you),VW/2,244);
       ctx.font='bold 15px monospace';NET.info.list.forEach((l,i)=>{ctx.fillStyle=l.includes('(YOU)')?'#ffd23a':'#ddd';ctx.fillText(l,VW/2,288+i*24);});}
     else{ctx.fillStyle='#aaa';ctx.fillText('Joining...',VW/2,230);}
-  }else if(menuPage==='join'){ctx.fillStyle='#aaa';ctx.font='15px monospace';ctx.fillText('Ask the host for their 5-character room code',VW/2,230);}
+  }else if(menuPage==='join'&&!mpHost){ctx.fillStyle='#aaa';ctx.font='15px monospace';ctx.fillText('Ask the host for their 5-character room code',VW/2,230);}
 }
 
 /* =================== LOBBY: night forest, front-facing characters =================== */
@@ -664,7 +673,7 @@ function menuButtons(){
     {x:VW-190,y:VH-62,w:170,h:44,t:'TEST ROOM',on:true,fn:startTest}];
   if(menuPage==='web')return webButtons();
   if(menuPage==='mp')return[
-    {x:VW/2-170,y:250,w:340,h:62,t:'HOST GAME',sub:'GET A ROOM CODE',on:true,fn:()=>hostBegin()},
+    {x:VW/2-170,y:250,w:340,h:62,t:'HOST GAME',sub:'GET A ROOM CODE',on:true,fn:()=>openJoin(true)},
     {x:VW/2-170,y:328,w:340,h:62,t:'JOIN GAME',sub:'ENTER A ROOM CODE',on:true,fn:openJoin},
     {x:VW/2-90,y:430,w:180,h:54,t:'BACK',on:true,fn:()=>{menuPage='main';}}];
   if(menuPage==='hostrole')return[
@@ -698,7 +707,7 @@ function startMatch(role,cfg){
   cfg=cfg||{};
   testMode=false;playerRole=role;buildMap(cfg.seed);mbReset();time=0;gensDone=0;gatesOpen=false;msgs=[];endInfo=null;inp.e=inp.ePress=inp.atk=inp.trap=false;
   const sp=cfg.sp||shuffle(SURV_AT),hs=cfg.hs||[role==='surv',false,false,false],hk=cfg.hk!==undefined?cfg.hk:role==='killer',me=cfg.me!==undefined?cfg.me:(role==='killer'?-1:0);
-  SURV=NAMES.map((n,i)=>Object.assign(mkEnt((sp[i][0]+.5)*T,(sp[i][1]+.5)*T),{id:i,name:n,spr:i,hp:2,state:'ok',hooks:0,hookT:0,hookObj:null,trap:null,trapProg:0,haste:0,
+  SURV=NAMES.map((n,i)=>Object.assign(mkEnt((sp[i][0]+.5)*T,(sp[i][1]+.5)*T),{id:i,name:(cfg.nm&&cfg.nm[i])||n,spr:i,hp:2,state:'ok',hooks:0,hookT:0,hookObj:null,trap:null,trapProg:0,haste:0,
     bot:!hs[i],perk:cfg.pk?(cfg.pk[i]||null):(hs[i]?localPerk():null),ptUsed:false,ptSelf:false,recov:0,helpP:0,helpAct:0,ptBoost:0,working:null,unhookP:0,mode:'task',gen:null,rescue:null,loop:null,loopT:0,wait:0,escapeT:0}));
   K=Object.assign(mkEnt((KILL_AT[0]+.5)*T,(KILL_AT[1]+.5)*T),{traps:3,carry:null,stun:0,cd:0,atk:0,didHit:false,brk:null,bot:!hk,target:null,lastSeen:null,lostT:0,wait:0,placeT:8,gen:null,brkP:0});
   P=me<0?K:SURV[me];cam.x=P.x-VW/2;cam.y=P.y-VH/2;
