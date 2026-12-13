@@ -416,7 +416,7 @@ function hostBroadcast(dt){
     h:hooks.map(h=>h.occ?h.occ.id:-1),lo:loopObjs.map(o=>grid[o.ty][o.tx]).join(''),
     tr:traps.map(t=>[Math.round(t.x),Math.round(t.y),t.on?1:0,t.armed?1:0,t.caught?t.caught.id:-1]),
     k:[...sEnt(K),K.traps,K.carry?K.carry.id:-1,Math.round(K.atk*100)/100,Math.round(K.stun*100)/100,K.brk?K.brk.tx:-1,K.brk?K.brk.ty:-1,Math.round(K.brkP*100)/100,Math.round(K.cd*100)/100,K.fk?K.fk.st:0,K.fk?Math.round(K.fk.cd*10)/10:0,K.rd?K.rd.st:0,K.rd?Math.round(K.rd.h*100)/100:0,K.rd?Math.round(K.rd.sp):0,K.rd&&K.rd.aim?1:0,K.rd&&K.rd.air?1:0],
-    s:SURV.map(s=>[...sEnt(s),s.state,s.hp,s.hooks,Math.round(s.hookT*10)/10,s.hookObj?hooks.indexOf(s.hookObj):-1,Math.round(s.trapProg),Math.round(s.unhookP*100)/100,s.ptBoost>0?2:(s.haste>0?1:0),Math.round((s.healP||0)*100)/100,Math.round((s.recov||0)*100)/100,Math.round((s.helpP||0)*100)/100,s.ptUsed?1:0,s.ptSelf?1:0,s.gun?Math.round(s.gun.t*100)/100:-1,Math.round((s.hookNear||0)*10)/10,s.gun&&s.gun.shot?1:0,Math.round((s.fire||0)*10)/10,Math.round((s.bl||0)*10)/10,Math.round((s.blCd||0)*10)/10])});
+    s:SURV.map(s=>[...sEnt(s),s.state,s.hp,s.hooks,Math.round(s.hookT*10)/10,s.hookObj?hooks.indexOf(s.hookObj):-1,Math.round(s.trapProg),Math.round(s.unhookP*100)/100,s.ptBoost>0?2:(s.haste>0?1:0),Math.round((s.healP||0)*100)/100,Math.round((s.recov||0)*100)/100,Math.round((s.helpP||0)*100)/100,s.ptUsed?1:0,s.ptSelf?1:0,s.gun?Math.round(s.gun.t*100)/100:-1,Math.round((s.hookNear||0)*10)/10,s.gun&&s.gun.shot?1:0,Math.round((s.fire||0)*10)/10,Math.round((s.bl||0)*10)/10,Math.round((s.blCd||0)*10)/10,Math.round((s.inv||0)*10)/10])});
 }
 
 /* ---- guest ---- */
@@ -503,7 +503,7 @@ function applySnap(sn){SAC=(sn.sc||[]).filter(a=>SURV[a[0]]).map(a=>({s:SURV[a[0
   K.gb=sn.gb&&SURV[sn.gb[0]]?(K.kc===2&&K.kskin===1?{s:SURV[sn.gb[0]],st:sn.gb[1],t:sn.gb[2],n:sn.gb[3]|0,fz:true,fx:K.fx||0,fy:K.fy||1}:{s:SURV[sn.gb[0]],st:sn.gb[1],t:sn.gb[2],n:sn.gb[3]|0}):null;K.ea=sn.ea&&SURV[sn.ea[0]]?{s:SURV[sn.ea[0]],t:sn.ea[1],px:sn.ea[2],py:sn.ea[3]}:null;K.ex=sn.ex&&SURV[sn.ex[0]]?{s:SURV[sn.ex[0]],t:sn.ex[1],px:sn.ex[2],py:sn.ex[3],lx:sn.ex[4],ly:sn.ex[5],fx:sn.ex[6],fy:sn.ex[7]}:null;corpses.length=0;(sn.cp||[]).forEach(c=>corpses.push({x:c[0],y:c[1]}));K.sb=sn.sb&&gens[sn.sb[0]]?{g:gens[sn.sb[0]],t:sn.sb[1]}:null;if(sn.jw&&gens[sn.jw[6]]){const a=sn.jw,g=gens[a[6]];if(!JW)JW=Object.assign(mkEnt(a[0],a[1]),{kc:2,skn:0,state:'ok',hp:2,fire:0,al:1,ph:0,t:0});JW.x=a[0];JW.y=a[1];JW.dir=a[2];JW.ph=a[3];JW.g=g;JW.dr=a[4]>=0?{g,st:a[4],t:a[5],amt:0,auto:true}:null;JW.al=a[7];JW.fire=a[8];}else JW=null;
   K.dr=sn.dr&&gens[sn.dr[0]]?{g:gens[sn.dr[0]],st:sn.dr[1],t:sn.dr[2]}:null;netPos(K,k,K.atk>0||K.stun>0||!!K.brk||!!K.gb||!!K.dr||!!K.sb||!!K.ea||!!K.ex);
   SURV.forEach((e,i)=>{const a=sn.cg&&sn.cg[i];if(a){const c=cgOf(e);c.ammo=a[0];c.ready=!!a[1];c.prog=a[2];}});
-  SURV.forEach((e,i)=>{const a=sn.s[i];e.state=a[8];e.hp=a[9];e.hooks=a[10];e.hookT=a[11];e.hookObj=a[12]>=0?hooks[a[12]]:null;e.trapProg=a[13];e.unhookP=a[14];e.haste=a[15];e.ptBoost=a[15]===2?1:0;e.healP=a[16]||0;e.recov=a[17]||0;e.helpP=a[18]||0;e.ptUsed=!!a[19];e.ptSelf=!!a[20];e.gun=a[21]>=0?{t:a[21],shot:!!a[23]}:null;e.hookNear=a[22]||0;e.fire=a[24]||0;e.bl=a[25]||0;e.blCd=a[26]||0;
+  SURV.forEach((e,i)=>{const a=sn.s[i];e.state=a[8];e.hp=a[9];e.hooks=a[10];e.hookT=a[11];e.hookObj=a[12]>=0?hooks[a[12]]:null;e.trapProg=a[13];e.unhookP=a[14];e.haste=a[15];e.ptBoost=a[15]===2?1:0;e.healP=a[16]||0;e.recov=a[17]||0;e.helpP=a[18]||0;e.ptUsed=!!a[19];e.ptSelf=!!a[20];e.gun=a[21]>=0?{t:a[21],shot:!!a[23]}:null;e.hookNear=a[22]||0;e.fire=a[24]||0;e.bl=a[25]||0;e.blCd=a[26]||0;e.inv=a[27]||0;
     netPos(e,a,e.state!=='ok'||!!e.trap||(!!K.gb&&K.gb.s===e));});
 }
 function clientSim(dt){SAC.forEach(e=>{e.t+=dt;});rideTick(dt);if(JW&&JW.dr)JW.dr.t+=dt;if(K.ea)K.ea.t+=dt;if(K.ex)K.ex.t+=dt;if(K.gb)K.gb.t+=dt;if(K.dr)K.dr.t+=dt;if(K.sb)K.sb.t+=dt;
@@ -647,10 +647,10 @@ saveLoad();
 const hasInf=()=>!!(SAVE.skins&&SAVE.skins.inferno);
 const hasFancy=()=>!!(SAVE.skins&&SAVE.skins.fancy);   // the FANCY Lil Jimbob skin is bought at the bottom of the Lil Jimbob web   // the INFERNO Red Knight skin is bought in the red knight web
 const PERKS={
- surv:{plot:{n:'Plot Twist',fn:true,s:'Once per match, injured: drop down, get up healed + speed.',d:'Once per match, while injured, press F (or the perk button) to drop to the ground on purpose. You recover 40% faster and can get yourself up at 100% - fully healed, with a short speed boost.'},
+ surv:{plot:{n:'Plot Twist',fn:true,s:'Once per match, injured: drop down, get up healed, fast and invincible for 10s.',d:'Once per match, while injured, press F (or the perk button) to drop to the ground on purpose. You recover 40% faster and can get yourself up at 100% - fully healed, with a short speed boost and 10 seconds of invincibility.'},
   blithe:{n:'Blithe',fn:true,s:'Window/pallet vault: +50% speed 3s. 40s cooldown (not while chased).',d:'Vault a window or pallet to get a 50% speed boost for 3 seconds. Then it goes on cooldown for 40 seconds, which only counts down while you are NOT being chased.'},
   well:{n:'Well, Well, Well',fn:true,s:'You make the killer drop a survivor: 2 broken pallets are rebuilt.',d:'Whenever one of your pallets stuns the killer while he is carrying a survivor and makes him drop them, the survivor is only injured (not downed) and can run, the killer is stunned for 2.5 seconds, and two pallets that were broken earlier in the match are rebuilt.'},
-  swarm:{n:'Jimbobius Armarius',fn:true,s:'Your Lil Jimbobs swarm and heal you while you move.',d:'While you are injured, the Lil Jimbob pets you own swarm around you, but only 10 seconds after you were hurt and heal you, and you can keep moving. With 25 Jimbobs you heal at 120% of the speed a survivor heals you; the fewer you have the slower it gets, down to 50% with a single Jimbob. Needs your pets switched on.'},
+  swarm:{n:'Jimbobius Armarius',fn:true,s:'Your Lil Jimbobs swarm and heal you while you move.',d:'While you are injured, the Lil Jimbob pets you own swarm around you, but only 10 seconds after you were hurt and heal you, and you can keep moving. With 25 Jimbobs you heal at 120% of the speed a survivor heals you; the fewer you have the slower it gets, down to 50% with a single Jimbob. If you are still on a hook 30 seconds after you were hooked, your Jimbobs save you and start healing you immediately. If you are downed for 15 seconds without being picked up, your Jimbobs pick you up. Needs your pets switched on.'},
   door:{n:'Open That Door',fn:true,s:'Open exit gates 50% faster; if injured, opening one heals you.',d:'You pull the exit gate lever 50% faster. If you are injured when you finish opening a gate, you are fully healed.'},
   second:{n:'Second Wind',d:'Placeholder perk. Effect coming soon.'},quiet:{n:'Quiet Steps',d:'Placeholder perk. Effect coming soon.'},iron:{n:'Iron Will',d:'Placeholder perk. Effect coming soon.'},
   lucky:{n:'Lucky Break',d:'Placeholder perk. Effect coming soon.'},breaths:{n:'Deep Breaths',d:'Placeholder perk. Effect coming soon.'},tinker:{n:'Tinker Hands',d:'Placeholder perk. Effect coming soon.'},
@@ -1218,7 +1218,7 @@ function lockSide(s,key,cx,cy,d,dt,front){
   s.x+=(o.px-s.x)*k;s.y+=(o.py-s.y)*k;s.dir=o.dy>0?3:o.dy<0?0:o.dx>0?1:2;s.fx=-o.dx;s.fy=-o.dy;s.moved=false;}
 function actGen(s,g,dt){if(g.done||g.wrath)return;g.reg=false;{const pb=g.prog;g.prog=Math.min(1,g.prog+dt/GEN_T);cgCharge(s,g.prog-pb);}s.working=g;lockSide(s,'g'+g.tx+','+g.ty,g.x,g.y,37,dt,false);awardRate(s,'OBJ',13,dt,'Repairing');
   if(g.prog>=1){g.done=true;gensDone++;awardBP(s,'OBJ',250,'Generator complete');say('Generator complete ('+gensDone+'/5)');tone(520,.3,'square',.15);if(gensDone>=5&&!gatesOpen)openGates();}}
-function unhook(t){const hk=t.hookObj;if(!hk||t.sac)return;t.gun=null;t.hookNear=0;hk.occ=null;t.hookObj=null;t.state='ok';t.hp=1;t.healP=0;
+function unhook(t){const hk=t.hookObj;if(!hk||t.sac)return;t.swHk=0;t.gun=null;t.hookNear=0;hk.occ=null;t.hookObj=null;t.state='ok';t.hp=1;t.healP=0;
   for(const[dx,dy]of[[0,1],[0,-1],[1,0],[-1,0]]){const nx=hk.tx+dx,ny=hk.ty+dy;if(!solidT(nx,ny)){t.x=(nx+.5)*T;t.y=(ny+.5)*T;break;}}
   say(t.name+' was unhooked');tone(400,.2,'triangle',.15);}
 const FACEV=[[0,1],[-1,0],[1,0],[0,-1]];
@@ -1248,14 +1248,16 @@ function drawGun(s){const g=s.gun;if(!g)return;const x=s.x-cam.x,y=s.y-cam.y-6,a
   ctx.restore();}
 function drawHookDanger(s){const p=Math.min(1,(s.hookNear||0)/GUN_NEED),x=s.x-cam.x,y=s.y-cam.y+22;ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(Math.round(x-14),Math.round(y),28,4);ctx.fillStyle='#ff8a1f';ctx.fillRect(Math.round(x-13),Math.round(y+1),Math.round(26*p),2);}
 /* ---- downed / crawling / Plot Twist ---- */
+const PT_INV=10;   // Plot Twist: invincible for 10 seconds after you get yourself up
 function getUp(s){s.state='ok';s.recov=0;s.helpP=0;s.helpAct=0;s.hp=1;s.healP=0;
-  if(s.ptSelf){s.ptSelf=false;s.hp=2;s.ptBoost=5;say(s.name+' pulled a Plot Twist!',4,true);if(playerRole!=='killer')tone(520,.35,'triangle',.2,900,true);}
+  if(s.ptSelf){s.ptSelf=false;s.hp=2;s.ptBoost=5;s.inv=PT_INV;say(s.name+' pulled a Plot Twist!',4,true);if(playerRole!=='killer')tone(520,.35,'triangle',.2,900,true);}
   else say(s.name+' got up',3,true);}
 function usePerk(s){if(!hasPerk(s,'plot')||s.ptUsed||s.state!=='ok'||s.hp!==1||s.vault||s.trap)return;
   s.ptUsed=true;s.ptSelf=true;s.hp=0;s.state='down';s.recov=0;s.helpP=0;say(s.name+' used Plot Twist',4,true);if(playerRole!=='killer')tone(180,.3,'sawtooth',.2,70,true);}
 function actHelp(s,t,dt){if(t.state!=='down')return;t.helpP=(t.helpP||0)+dt/3;t.helpAct=.25;s.working=t;
   if(t.helpP>=1){awardBP(s,'ALT',300,'Helped up '+t.name);getUp(t);}}
 function downTick(s,dt){
+  if(NET.mode!=='client'&&hasPerk(s,'swarm')&&!s.ptSelf){s.dnT=(s.dnT||0)+dt;if(s.dnT>=SWARM_LIFT){swarmLift(s);return;}}   // Jimbobius Armarius: downed this long without being picked up -> your Jimbobs pick you up
   if(s.helpAct>0){s.helpAct-=dt;if(s.helpAct<=0)s.helpP=0;}
   const pt=!!s.ptSelf,cap=pt?1:.95,rate=(.95/30)*(pt?1.4:1);   // 95% in 30s; Plot Twist is 40% faster; only helps when YOU triggered it (not when the killer downs you)
   if(!s.moved)s.recov=Math.min(cap,(s.recov||0)+rate*dt);
@@ -1277,7 +1279,7 @@ function allHookedCheck(){if(testMode||state!=='play')return;const alive=SURV.fi
   if(!alive.length||!alive.every(s=>s.state==='hooked'))return;
   if(alive.some(s=>!s.sac))say('Everyone is on a hook - no one is left to save them!',6);alive.forEach(s=>{if(s.state==='hooked')sacStart(s);});}
 function killSurv(s){s.gun=null;s.hookNear=0;if(s.hookObj){s.hookObj.occ=null;s.hookObj=null;}if(K.carry===s)K.carry=null;freeTrap(s);s.state='dead';awardBP(K,'SAC',1000,'Sacrifice');say(s.name+' was sacrificed',6);sting();checkEnd();}
-function hurt(s){K.didHit=true;if(s.hp===2){s.hp=1;s.healP=0;s.haste=1.8;awardBP(K,'BRU',200,'Hit');say(s.name+' was hit');tone(200,.15,'square',.2,80);}
+function hurt(s){if(s.inv>0)return;K.didHit=true;if(s.hp===2){s.hp=1;s.healP=0;s.haste=1.8;awardBP(K,'BRU',200,'Hit');say(s.name+' was hit');tone(200,.15,'square',.2,80);}
   else{snapVault(s);s.hp=0;s.state='down';s.recov=0;s.helpP=0;s.ptSelf=false;freeTrap(s);awardBP(K,'BRU',300,'Downed '+s.name);say(s.name+' is down!');sting();}}
 function dropPallet(s,tx,ty){grid[ty][tx]='D';tone(150,.2,'square',.25,60);awardBP(s,'BLD',40,'Pallet dropped');
   const c={x:(tx+.5)*T,y:(ty+.5)*T};if(!K.vault&&dist(K,c)<115){K.stun=2.1;K.atk=0;awardBP(s,'BLD',500,'Pallet stun');say('The killer was stunned!',3);
@@ -1465,7 +1467,7 @@ function fkThrow(wx,wy){const f=K.fk;if(!f||K.kc!==1)return;if(f.st===1){f.buf=[
   tone(180,.28,'sawtooth',.16,900);tone(900,.18,'square',.06,200);for(let i=0;i<8;i++)fxAdd(fkp.x,fkp.y,dx*120+(Math.random()-.5)*110,dy*120+(Math.random()-.5)*110,.35,['#ffd23a','#ff9d1a','#ff6a10'][i%3],3);}
 function fkBurstLocal(x,y){for(let i=0;i<24;i++){const a=Math.random()*6.283,sp=40+Math.random()*160;fxAdd(x,y,Math.cos(a)*sp,Math.sin(a)*sp-30,.35+Math.random()*.45,['#ffd23a','#ff9d1a','#ff6a10','#c8200a'][i&3],3);}}
 function fkBurst(x,y){fkBurstLocal(x,y);if(NET.mode==='host')netBroadcast({t:'fx',x:Math.round(x),y:Math.round(y)});}
-function fkHit(s){hurt(s);s.fire=FK_FIRE;say(s.name+' is ON FIRE!',3);tone(260,.3,'sawtooth',.2,-120);}
+function fkHit(s){if(s.inv>0)return;hurt(s);s.fire=FK_FIRE;say(s.name+' is ON FIRE!',3);tone(260,.3,'sawtooth',.2,-120);}
 function fkTick(dt){const f=K.fk;if(!f)return;
   if(f.cd>0)f.cd=Math.max(0,f.cd-dt);
   if(f.st>0&&f.st<3&&(K.stun>0||K.carry||K.vault)){f.st=0;f.buf=null;}
@@ -1612,7 +1614,7 @@ function drawCraters(){const now=performance.now(),PX=4;
     ctx.fillStyle='#0c0805';const k=c.big?9:6;   // cracks: short pixel lines out from the rim
     for(let q=0;q<k;q++){const an=q/k*6.283+c.seed,len=Math.floor(R/PX*(.25+hs(q,c.seed,3)*.35));for(let m=0;m<len;m++){const rr=(R*.95)+m*PX;ctx.fillRect(Math.round((ox*PX+Math.cos(an)*rr)/PX)*PX,Math.round((oy*PX+Math.sin(an)*rr*.6)/PX)*PX,PX,PX);}}
     ctx.restore();}}
-function kStrike(s){if(hasPerk(K,'infcall')){s.fire=Math.max(s.fire||0,5);K.infT=time;say(s.name+' is ON FIRE PLEASE HELP!',3);}if(K.kc===2&&!K.gb)gbStart(s);else hurt(s);}
+function kStrike(s){if(s.inv>0)return;if(hasPerk(K,'infcall')){s.fire=Math.max(s.fire||0,5);K.infT=time;say(s.name+' is ON FIRE PLEASE HELP!',3);}if(K.kc===2&&!K.gb)gbStart(s);else hurt(s);}
 function gbStart(s){snapVault(s);freeTrap(s);s.jumpT=0;s.healing=null;s.moved=false;s.working=null;
   let fx=K.fx,fy=K.fy;const l=Math.hypot(fx||0,fy||0);if(l<.01){fx=0;fy=1;}else{fx/=l;fy/=l;}
   K.gb={s,st:0,t:0,fx,fy,d:0,n:0,l0:lungeLen(K.atk),fz:K.kskin===1};K.atk=0;K.hitDone=true;K.didHit=true;K.moved=false;K.dir=Math.abs(fx)>Math.abs(fy)?(fx>0?2:1):(fy>0?0:3);
@@ -1622,7 +1624,7 @@ function gbHook(s,hk){   // thrown into a hook: hooked on the spot (counts as a 
   K.gb=null;s.vOff=0;s.hooks++;s.state='hooked';s.hookObj=hk;hk.occ=s;s.x=hk.x;s.y=hk.y+10;s.haste=0;K.cd=1.5;
   if(K.rd){K.rd.cd=0;K.rd.slow=0;}
   tone(120,.5,'sawtooth',.25,40);tone(700,.18,'square',.1,1100);awardBP(K,'SAC',500,'Hooked '+s.name);
-  if(s.hooks>=3){sacStart(s);return;}s.hookT=s.hooks===1?80:40;say(s.name+' was thrown onto a hook ('+s.hooks+'/3)',5);wrathTrigger(s);}
+  if(s.hooks>=3){sacStart(s);return;}s.hookT=s.hooks===1?80:40;s.swHk=0;say(s.name+' was thrown onto a hook ('+s.hooks+'/3)',5);wrathTrigger(s);}
 function gbMove(s,dx,dy){const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/6));for(let i=0;i<n;i++)moveEnt(s,dx/n,dy/n,11);}
 function gbTick(dt){const g=K.gb,s=g.s;
   if(!s||s.state==='dead'||s.state==='escaped'||s.state==='hooked'||s.state==='carried'){gbEnd(false);return;}
@@ -2257,7 +2259,7 @@ function kResolve(){let best=null,bd=1e9;SURV.forEach(s=>{if(s.state!=='ok')retu
 function snapVault(s){if(s.vault){s.x=s.vault.ex;s.y=s.vault.ey;s.vault=null;s.vOff=0;}}
 function kPickup(s){if(K.kc===2&&s.hooks>=2){eaStart(s);return;}if(K.kc===1&&s.hooks>=2){exStart(s);return;}snapVault(s);s.ptSelf=false;K.carry=s;s.state='carried';freeTrap(s);say('Carrying '+s.name);}
 function kHook(hk){const s=K.carry;K.carry=null;s.hooks++;s.state='hooked';s.hookObj=hk;hk.occ=s;s.x=hk.x;s.y=hk.y+10;
-  tone(120,.5,'sawtooth',.25,40);awardBP(K,'SAC',500,'Hooked '+s.name);if(s.hooks>=3){sacStart(s);return;}s.hookT=s.hooks===1?80:40;say(s.name+' was hooked ('+s.hooks+'/3)',5);wrathTrigger(s);}
+  tone(120,.5,'sawtooth',.25,40);awardBP(K,'SAC',500,'Hooked '+s.name);if(s.hooks>=3){sacStart(s);return;}s.hookT=s.hooks===1?80:40;s.swHk=0;say(s.name+' was hooked ('+s.hooks+'/3)',5);wrathTrigger(s);}
 function kPlaceTrap(){if(K.kc===1||K.traps<=0||K.carry||K.vault)return;const tx=Math.floor(K.x/T),ty=Math.floor(K.y/T);
   if(traps.some(t=>t.on&&Math.hypot(t.x-K.x,t.y-K.y)<30))return;K.traps--;traps.push({x:K.x,y:K.y,on:true,armed:true,caught:null});tone(300,.1,'square',.1,200);}
 function kPickTrap(t){if(K.traps>=3||t.caught)return false;t.on=false;K.traps++;return true;}
@@ -2565,6 +2567,10 @@ function drawCinnaHud(v){if(state!=='play'||!v||v===K||!hasPerk(v,'cinna')||v.st
   ctx.restore();}
 /* THE SWARM (Jimbobius Armarius): while you are injured, the Lil Jimbob pets you own swarm around you and heal you - you can keep moving.
    25 Jimbobs = 120% of the speed a survivor heals you (12s), 1 Jimbob = 50%, linear in between. Progress is the normal healP, so it is kept. */
+const SWARM_SAVE=30;   // still on the hook 30 seconds after you were hooked: your Jimbobs save you (whether or not you own pets) and start healing you straight away (the healing needs pets)
+const SWARM_LIFT=15;
+function swarmLift(t){t.dnT=0;getUp(t);say('The Jimbobs picked '+t.name+' up!',5);tone(520,.3,'triangle',.18,200);tone(780,.3,'triangle',.14,120);}
+function swarmSave(t){unhook(t);if(t.state!=='ok')return;t.swW=SWARM_DELAY;t.swHk=0;say('The Jimbobs saved '+t.name+'!',5);tone(520,.3,'triangle',.18,200);tone(780,.3,'triangle',.14,120);}
 const SWARM_DELAY=10;   // the swarm only arrives 10 seconds after you were injured
 const swarmArmed=t=>hasPerk(t,'swarm')&&(t.pet|0)>0&&t.state==='ok'&&t.hp===1;   // injured, and the perk could work
 const swarmOn=t=>swarmArmed(t)&&(t.swW||0)>=SWARM_DELAY;
@@ -2572,9 +2578,9 @@ const swarmRate=t=>{const n=Math.max(1,Math.min(PET_MAX,t.pet|0));return .5+(n-1
 function updSurv(s,dt){
   if(NET.mode!=='client'&&swarmOn(s)){s.healP=(s.healP||0)+dt/12*swarmRate(s);if(s.healP>=1){s.healP=0;s.hp=2;say(s.name+' was healed by the swarm',4);tone(620,.25,'triangle',.15);}}
   if(s.bl>0){s.bl-=dt;if(s.bl<=0){s.bl=0;s.blCd=40;}}else if(s.blCd>0&&!isChased(s))s.blCd=Math.max(0,s.blCd-dt);   // Blithe: cooldown only runs while not chased
-  s.moved=false;s.working=null;if(s.fire>0)s.fire-=dt;if(s.haste>0)s.haste-=dt;if(s.ptBoost>0)s.ptBoost-=dt;if(s.jumpT>0){s.jumpT-=dt;s.vOff=s.jumpT>0?-Math.sin((1-s.jumpT/.45)*Math.PI)*18:0;}
+  s.moved=false;s.working=null;if(s.fire>0)s.fire-=dt;if(s.haste>0)s.haste-=dt;if(s.ptBoost>0)s.ptBoost-=dt;if(s.inv>0)s.inv-=dt;if(s.state!=='down')s.dnT=0;if(s.jumpT>0){s.jumpT-=dt;s.vOff=s.jumpT>0?-Math.sin((1-s.jumpT/.45)*Math.PI)*18:0;}
   if(K.gb&&K.gb.s===s){s.moved=false;return;}
-  if(s.state==='hooked'){if(s.sac){s.moved=false;return;}s.hookT-=dt;if(s.hooks===1&&s.hookT<=40){s.hooks=2;say(s.name+' is struggling!',4);}if(s.hookT<=0)sacStart(s);else hookTick(s,dt);return;}
+  if(s.state==='hooked'){if(s.sac){s.moved=false;return;}if(NET.mode!=='client'&&hasPerk(s,'swarm')){s.swHk=(s.swHk||0)+dt;if(s.swHk>=SWARM_SAVE){swarmSave(s);return;}}s.hookT-=dt;if(s.hooks===1&&s.hookT<=40){s.hooks=2;say(s.name+' is struggling!',4);}if(s.hookT<=0)sacStart(s);else hookTick(s,dt);return;}
   if(s.state==='eaten'){s.moved=false;return;}
   if(s.state==='carried'){s.x=K.x;s.y=K.y-4;return;}
   if(s.state==='dead'||s.state==='escaped')return;
@@ -2888,6 +2894,9 @@ function drawHealHud(v){if(!v||v===K||v.state!=='ok'||!(v.healAct>0)||v.hp!==1)r
   ctx.fillStyle='#143';ctx.fillRect(VW/2-96,VH-62,192,8);ctx.fillStyle='#4dff9a';ctx.fillRect(VW/2-96,VH-62,192*p,8);}
 function drawDownBar(s){const x=s.x-cam.x,y=s.y-cam.y-30,p=s.recov||0;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(Math.round(x-16),Math.round(y),32,5);ctx.fillStyle=p>=.95?'#ffd23a':'#e8e8e8';ctx.fillRect(Math.round(x-15),Math.round(y+1),Math.round(30*p),3);ctx.fillStyle='#e33';ctx.fillRect(Math.round(x-15+30*.95),Math.round(y-1),1,7);
   if((s.helpP||0)>0){ctx.fillStyle='#4dff9a';ctx.fillRect(Math.round(x-15),Math.round(y+7),Math.round(30*s.helpP),3);}}
+function drawInvFx(s){const x=s.x-cam.x,y=s.y-cam.y-10,fl=s.inv<2.5?(Math.sin(pulse*22)>0?1:.35):1;ctx.save();ctx.globalAlpha=.85*fl;
+  const g=ctx.createRadialGradient(x,y,6,x,y,34);g.addColorStop(0,'rgba(255,225,74,.05)');g.addColorStop(.75,'rgba(255,225,74,.22)');g.addColorStop(1,'rgba(255,225,74,.55)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,28,34,0,0,7);ctx.fill();
+  ctx.strokeStyle='#ffe14a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,28,34,0,0,7);ctx.stroke();ctx.restore();}   // golden shield while Plot Twist invincibility lasts
 function drawBoostFx(s){const x=s.x-cam.x,y=s.y-cam.y,fv=FACEV[s.dir]||FACEV[0];ctx.strokeStyle='rgba(255,140,30,.85)';ctx.lineWidth=2;
   for(let k=0;k<3;k++){const q=(pulse*4+k/3)%1,ox=-fv[0]*(10+q*22)+(fv[1]?(k-1)*9:0),oy=-fv[1]*(10+q*22)+(fv[0]?(k-1)*9:0)-6;ctx.globalAlpha=1-q;ctx.beginPath();ctx.moveTo(x+ox,y+oy);ctx.lineTo(x+ox-fv[0]*8,y+oy-fv[1]*8);ctx.stroke();}ctx.globalAlpha=1;}
 function drawDownHud(v){if(!v||v===K||v.state!=='down')return;const pt=!!v.ptSelf,p=v.recov||0;
@@ -2994,8 +3003,8 @@ let plotCv=null;
 function drawPlotSlot(v,cx,cy){const r=30,used=!!v.ptUsed,ready=!used&&v.state==='ok'&&v.hp===1;if(!plotCv)plotCv=perkIcon(false);
   ctx.save();if(ready){ctx.shadowColor='#ffe14a';ctx.shadowBlur=10+6*Math.sin(pulse*6);}ctx.drawImage(plotCv,cx-r,cy-r,2*r,2*r);ctx.restore();
   if(!ready){ctx.save();ctx.beginPath();ctx.moveTo(cx,cy-r);ctx.lineTo(cx+r,cy);ctx.lineTo(cx,cy+r);ctx.lineTo(cx-r,cy);ctx.closePath();ctx.fillStyle=used?'rgba(0,0,0,.65)':'rgba(0,0,0,.4)';ctx.fill();ctx.restore();}
-  const lab=ready?(touchUI?'TAP: TWIST':'['+keyName(kb().perk)+'] TWIST'):used?'USED':'PLOT TWIST';
-  ctx.textAlign='center';ctx.font='bold 10px monospace';ctx.fillStyle='#000';ctx.fillText(lab,cx+1,cy+r+14);ctx.fillStyle=ready?'#ffe14a':used?'#888':'#ffb35a';ctx.fillText(lab,cx,cy+r+13);}
+  const lab=v.inv>0?'INVINCIBLE '+Math.ceil(v.inv)+'s':ready?(touchUI?'TAP: TWIST':'['+keyName(kb().perk)+'] TWIST'):used?'USED':'PLOT TWIST';
+  ctx.textAlign='center';ctx.font='bold 10px monospace';ctx.fillStyle='#000';ctx.fillText(lab,cx+1,cy+r+14);ctx.fillStyle=(ready||v.inv>0)?'#ffe14a':used?'#888':'#ffb35a';ctx.fillText(lab,cx,cy+r+13);}
 
 /* ---- perk icon: THE SWARM - the orange diamond with a bunch of pet Jimbobs (labelled Jimbobius Armarius) ---- */
 function drawSwarmSlot(v,cx,cy){const r=30,on=swarmOn(v),have=(v.pet|0)>0;
@@ -3007,7 +3016,7 @@ function drawSwarmSlot(v,cx,cy){const r=30,on=swarmOn(v),have=(v.pet|0)>0;
   ctx.restore();
   dia();ctx.lineWidth=5;ctx.strokeStyle=on?'#ffe14a':'#1a0a00';ctx.stroke();
   if(!have){dia();ctx.fillStyle='rgba(0,0,0,.6)';ctx.fill();}
-  ctx.textAlign='center';const arm=swarmArmed(v)&&!on,lab=on?'HEALING '+Math.round(swarmRate(v)*100)+'%':arm?'ARRIVING '+Math.ceil(SWARM_DELAY-(v.swW||0))+'s':have?'JIMBOBIUS ARMARIUS':'NO PETS';ctx.font=(on||arm||!have?'bold 8px monospace':'bold 6px monospace');
+  ctx.textAlign='center';const arm=swarmArmed(v)&&!on,dnk=v.state==='down'&&!v.ptSelf,hkd=v.state==='hooked'&&!v.sac,lab=dnk?(NET.mode!=='client'?'PICKED UP IN '+Math.max(0,Math.ceil(SWARM_LIFT-(v.dnT||0)))+'s':'JIMBOBS COMING'):hkd?(NET.mode!=='client'?'SAVED IN '+Math.max(0,Math.ceil(SWARM_SAVE-(v.swHk||0)))+'s':'JIMBOBS COMING'):on?'HEALING '+Math.round(swarmRate(v)*100)+'%':arm?'ARRIVING '+Math.ceil(SWARM_DELAY-(v.swW||0))+'s':have?'JIMBOBIUS ARMARIUS':'NO PETS';ctx.font=(on||arm||!have?'bold 8px monospace':'bold 6px monospace');
   ctx.fillStyle='#000';ctx.fillText(lab,cx+1,cy+r+14);ctx.fillStyle=on?'#ffe14a':have?'#ffb35a':'#888';ctx.fillText(lab,cx,cy+r+13);}
 
 function drawPerkRow(v){if(state!=='play'||!v||v===K||!atl.width||v.state==='dead'||v.state==='escaped')return;
@@ -3081,6 +3090,7 @@ function drawSurv(s){
   if(s.state==='hooked'&&!s.gun&&(s.hookNear||0)>2)drawHookDanger(s);
   if(s.gun)drawGun(s);
   if((s.ptBoost>0||s.bl>0)&&s.state==='ok')drawBoostFx(s);
+  if(s.inv>0&&s.state==='ok')drawInvFx(s);
   if(s.ptPop>0){ctx.globalAlpha=Math.min(1,s.ptPop);ctx.font='bold 14px monospace';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText('PLOT TWIST!',s.x-cam.x+1,s.y-cam.y-57+1-(1.6-s.ptPop)*14);ctx.fillStyle='#ff8a1f';ctx.fillText('PLOT TWIST!',s.x-cam.x,s.y-cam.y-57-(1.6-s.ptPop)*14);ctx.globalAlpha=1;}
   if(s.healAct>0&&s.state==='ok')drawHealFx(s);
   if(s===P&&playerRole==='surv'){ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(s.x-cam.x,s.y-cam.y-44);ctx.lineTo(s.x-cam.x-5,s.y-cam.y-52);ctx.lineTo(s.x-cam.x+5,s.y-cam.y-52);ctx.fill();}
