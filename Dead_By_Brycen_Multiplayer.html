@@ -527,17 +527,7 @@ function drawKillerPicker(){const kc=KCH[myKc()];ctx.textAlign='center';ctx.fill
   ctx.font='bold 12px monospace';ctx.fillStyle=kc.ui;ctx.fillText(kc.n,VW/2+14,VH-30);}
 function drawLobby(){drawMenuBP();if(menuPage==='main'){drawSkinPicker();drawKillerPicker();}
   ctx.textAlign='center';
-  if(menuPage==='lobbyH'){
-    ctx.fillStyle='#aaa';ctx.font='15px monospace';ctx.fillText('ROOM CODE',VW/2,182);
-    ctx.fillStyle='#ffd23a';ctx.font='bold 54px monospace';ctx.fillText(NET.code?NET.code.split('').join(' '):'. . .',VW/2,236);
-    ctx.fillStyle='#888';ctx.font='13px monospace';ctx.fillText(NET.code?'Friends: MULTIPLAYER > JOIN GAME > enter this code. Empty slots are filled by bots.':NET.status,VW/2,260);
-    ctx.font='bold 15px monospace';roster(-1).forEach((l,i)=>{ctx.fillStyle=i===0?'#ffd23a':'#ddd';ctx.fillText(l,VW/2,296+i*24);});
-  }else if(menuPage==='lobbyG'){
-    ctx.font='bold 15px monospace';
-    if(NET.info){ctx.fillStyle='#aaa';ctx.fillText('YOU PLAY AS',VW/2,200);ctx.fillStyle='#ffd23a';ctx.font='bold 40px monospace';ctx.fillText(slotName(NET.info.you),VW/2,244);
-      ctx.font='bold 15px monospace';NET.info.list.forEach((l,i)=>{ctx.fillStyle=l.includes('(YOU)')?'#ffd23a':'#ddd';ctx.fillText(l,VW/2,288+i*24);});}
-    else{ctx.fillStyle='#aaa';ctx.fillText('Joining...',VW/2,230);}
-  }else if(menuPage==='join'&&!mpHost){ctx.fillStyle='#aaa';ctx.font='15px monospace';ctx.fillText('Ask the host for their 5-character room code',VW/2,230);}
+  if(menuPage==='join'&&!mpHost){ctx.fillStyle='#aaa';ctx.font='15px monospace';ctx.fillText('Ask the host for their 5-character room code',VW/2,230);}
 }
 
 /* =================== LOBBY: night forest, front-facing characters =================== */
