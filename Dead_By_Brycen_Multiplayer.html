@@ -343,7 +343,7 @@ function dropPlayer(c){
   const e=[K,...SURV].find(x=>x&&x.net&&x.net.conn===c);if(e){e.net=null;e.bot=true;if(state==='play')say((e===K?'KILLER':e.name)+' disconnected - a bot took over');}
 }
 function hostRecv(c,d){
-  if(d&&d.t==='lo'){c._pk=normPerks(d.pk);c._nm=cleanName(d.nm);c._sk=skinClamp(d.sk);c._kc=kcClamp(d.kc);const p=NET.players.find(x=>x.conn===c);if(p){p.pk=c._pk;p.nm=c._nm;p.sk=c._sk;p.kc=c._kc;lobbyUpdate();}return;}
+  if(d&&d.t==='lo'){c._pk=normPerks(d.pk);c._kp=normKPerks(d.kp);c._nm=cleanName(d.nm);c._sk=skinClamp(d.sk);c._kc=kcClamp(d.kc);const p=NET.players.find(x=>x.conn===c);if(p){p.pk=c._pk;p.kp=c._kp;p.nm=c._nm;p.sk=c._sk;p.kc=c._kc;lobbyUpdate();}return;}
   if(!d||d.t!=='in')return;const e=[K,...SURV].find(x=>x&&x.net&&x.net.conn===c);if(!e)return;const n=e.net;
   let mx=+d.mx||0,my=+d.my||0;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}
   n.inp.mx=mx;n.inp.my=my;n.inp.e=!!d.e;if(d.pe)n.inp.ePress=true;if(d.atk)n.inp.atk=true;if(d.tr)n.inp.trap=true;if(d.pk)n.inp.perk=true;if(d.ft&&d.ft.length===2)n.inp.ft=[+d.ft[0]||0,+d.ft[1]||0];n.ts=performance.now();
@@ -353,15 +353,16 @@ function hostStart(){
   sl.forEach(k=>{if(k<0)hk=true;else hs[k]=true;});
   const nm=[null,null,null,null];if(hostSlot>=0&&myName())nm[hostSlot]=myName();NET.players.forEach((p,j)=>{const k=sl[j+1];if(k>=0&&p.nm)nm[k]=p.nm;});const pk=[null,null,null,null];if(hostSlot>=0)pk[hostSlot]=localPerk();NET.players.forEach((p,j)=>{const k=sl[j+1];if(k>=0)pk[k]=p.pk||null;});
   const ef=effSkins(),sk=[0,0,0,0];let ksk=myKc();sl.forEach((k,i)=>{if(k>=0)sk[k]=ef[i];else ksk=ef[i];});
-  startMatch(hostSlot<0?'killer':'surv',{sp,hs,hk,seed,pk,nm,sk,ksk,me:hostSlot});
+  let kpk=[];if(hostSlot<0)kpk=localKPerk();else NET.players.forEach((p,j)=>{if(sl[j+1]<0)kpk=p.kp||[];});
+  startMatch(hostSlot<0?'killer':'surv',{sp,hs,hk,seed,pk,nm,sk,ksk,kpk,me:hostSlot});
   NET.players.forEach((p,j)=>{const k=sl[j+1],e=k<0?K:SURV[k];
     e.net={conn:p.conn,ts:performance.now(),inp:{mx:0,my:0,e:false,ePress:false,atk:false,trap:false}};
-    netSend(p.conn,{t:'start',sp,hs,hk,seed,pk,nm,sk,ksk,me:k});});
+    netSend(p.conn,{t:'start',sp,hs,hk,seed,pk,nm,sk,ksk,kpk,me:k});});
 }
 const sEnt=e=>[Math.round(e.x),Math.round(e.y),e.dir,e.moved?1:0,Math.round(e.fx*100)/100,Math.round(e.fy*100)/100,Math.round(e.vOff||0),e.vault?1:0];
 function hostBroadcast(dt){
   NET.acc+=dt;if(NET.acc<.05)return;NET.acc=0;
-  netBroadcast({t:'s',sb:K.sb&&gens.indexOf(K.sb.g)>=0?[gens.indexOf(K.sb.g),Math.round(K.sb.t*100)/100]:0,dr:K.dr&&gens.indexOf(K.dr.g)>=0?[gens.indexOf(K.dr.g),K.dr.st,Math.round(K.dr.t*100)/100]:0,gb:K.gb&&K.gb.s?[K.gb.s.id,K.gb.st,Math.round(K.gb.t*100)/100,K.gb.n|0]:0,ea:K.ea&&K.ea.s?[K.ea.s.id,Math.round(K.ea.t*100)/100,Math.round(K.ea.px),Math.round(K.ea.py)]:0,ex:K.ex&&K.ex.s?[K.ex.s.id,Math.round(K.ex.t*100)/100,Math.round(K.ex.px),Math.round(K.ex.py),Math.round(K.ex.lx),Math.round(K.ex.ly),K.ex.fx,K.ex.fy]:0,cp:corpses.map(c=>[Math.round(c.x),Math.round(c.y)]),mp:mtp?[Math.round(mtp.x),Math.round(mtp.y),Math.round(mtp.a*100)/100,Math.round(mtp.d),Math.round(mtp.sp),mtp.air?1:0,Math.round(mtp.lf||0)]:0,fp:fkp?[Math.round(fkp.x),Math.round(fkp.y),Math.round(fkp.a*100)/100,Math.round(fkp.d)]:0,gd:gensDone,go:gatesOpen?1:0,sw:exitSw.map(w=>[Math.round(w.prog*1000),w.done?1:0]),
+  netBroadcast({t:'s',sb:K.sb&&gens.indexOf(K.sb.g)>=0?[gens.indexOf(K.sb.g),Math.round(K.sb.t*100)/100]:0,dr:K.dr&&gens.indexOf(K.dr.g)>=0?[gens.indexOf(K.dr.g),K.dr.st,Math.round(K.dr.t*100)/100]:0,gb:K.gb&&K.gb.s?[K.gb.s.id,K.gb.st,Math.round(K.gb.t*100)/100,K.gb.n|0]:0,ea:K.ea&&K.ea.s?[K.ea.s.id,Math.round(K.ea.t*100)/100,Math.round(K.ea.px),Math.round(K.ea.py)]:0,ex:K.ex&&K.ex.s?[K.ex.s.id,Math.round(K.ex.t*100)/100,Math.round(K.ex.px),Math.round(K.ex.py),Math.round(K.ex.lx),Math.round(K.ex.ly),K.ex.fx,K.ex.fy]:0,cp:corpses.map(c=>[Math.round(c.x),Math.round(c.y)]),jw:JW?[Math.round(JW.x),Math.round(JW.y),JW.dir,JW.ph,JW.dr?JW.dr.st:-1,JW.dr?Math.round(JW.dr.t*100)/100:0,gens.indexOf(JW.g),Math.round(JW.al*100)/100,Math.round(JW.fire*100)/100]:0,mp:mtp?[Math.round(mtp.x),Math.round(mtp.y),Math.round(mtp.a*100)/100,Math.round(mtp.d),Math.round(mtp.sp),mtp.air?1:0,Math.round(mtp.lf||0)]:0,fp:fkp?[Math.round(fkp.x),Math.round(fkp.y),Math.round(fkp.a*100)/100,Math.round(fkp.d)]:0,gd:gensDone,go:gatesOpen?1:0,sw:exitSw.map(w=>[Math.round(w.prog*1000),w.done?1:0]),
     gp:gens.map(g=>Math.round(g.prog*1000)),gn:gens.map(g=>g.done?1:0).join(''),
     h:hooks.map(h=>h.occ?h.occ.id:-1),lo:loopObjs.map(o=>grid[o.ty][o.tx]).join(''),
     tr:traps.map(t=>[Math.round(t.x),Math.round(t.y),t.on?1:0,t.armed?1:0,t.caught?t.caught.id:-1]),
@@ -395,7 +396,7 @@ function joinGame(code){
     peer.on('error',e=>{if(state==='play')return;clearTimeout(to);fail(e.type==='peer-unavailable'?'Room not found':'Network error ('+e.type+')');});
     peer.on('open',()=>{
       const c=peer.connect('dbb-'+code,{reliable:true,serialization:'json'});NET.hostConn=c;
-      c.on('open',()=>{clearTimeout(to);closeJoin();menuPage='lobbyG';NET.info=null;netSend(c,{t:'lo',pk:localPerk(),nm:myName(),sk:mySkin(),kc:myKc()});});
+      c.on('open',()=>{clearTimeout(to);closeJoin();menuPage='lobbyG';NET.info=null;netSend(c,{t:'lo',pk:localPerk(),kp:localKPerk(),nm:myName(),sk:mySkin(),kc:myKc()});});
       c.on('data',clientRecv);c.on('close',hostGone);c.on('error',hostGone);});
   },()=>{mpmsg.textContent='Could not load networking (are you online?)';});
 }
@@ -405,7 +406,7 @@ function clientRecv(m){
   switch(m.t){
     case'lobby':NET.info={you:m.you,list:m.list};break;
     case'full':netLeave();closeJoin();state='menu';menuPage='mp';toast='Room is full or already started';toastT=3.5;break;
-    case'start':startMatch(m.me<0?'killer':'surv',{sp:m.sp,hs:m.hs,hk:m.hk,seed:m.seed,pk:m.pk,nm:m.nm,sk:m.sk,ksk:m.ksk,me:m.me});break;
+    case'start':startMatch(m.me<0?'killer':'surv',{sp:m.sp,hs:m.hs,hk:m.hk,seed:m.seed,pk:m.pk,nm:m.nm,sk:m.sk,ksk:m.ksk,kpk:m.kpk,me:m.me});break;
     case's':applySnap(m);break;
     case'say':if(m.so&&playerRole==='killer')break;msgs.push({t:m.m,life:m.l});if(msgs.length>4)msgs.shift();break;
     case'tn':tone(m.a[0],m.a[1],m.a[2],m.a[3],m.a[4],true);break;
@@ -449,11 +450,12 @@ function applySnap(sn){
   traps.length=0;sn.tr.forEach(a=>traps.push({x:a[0],y:a[1],on:!!a[2],armed:!!a[3],caught:a[4]>=0?SURV[a[4]]:null}));
   SURV.forEach(s=>{s.trap=null;});traps.forEach(t=>{if(t.caught)t.caught.trap=t;});
   const k=sn.k;K.traps=k[8];K.carry=k[9]>=0?SURV[k[9]]:null;K.atk=k[10];K.stun=k[11];K.brk=k[12]>=0?{tx:k[12],ty:k[13]}:null;K.brkP=k[14];K.cd=k[15]||0;if(K.fk){const ns=k[16]|0;if(ns!==K.fk.st)K.fk.t=0;K.fk.st=ns;K.fk.cd=k[17]||0;}if(K.rd){const ns=k[18]|0;if(ns!==K.rd.st)K.rd.t=0;K.rd.st=ns;K.rd.h=k[19]||0;K.rd.sp=k[20]||0;}
-  K.gb=sn.gb&&SURV[sn.gb[0]]?{s:SURV[sn.gb[0]],st:sn.gb[1],t:sn.gb[2],n:sn.gb[3]|0}:null;K.ea=sn.ea&&SURV[sn.ea[0]]?{s:SURV[sn.ea[0]],t:sn.ea[1],px:sn.ea[2],py:sn.ea[3]}:null;K.ex=sn.ex&&SURV[sn.ex[0]]?{s:SURV[sn.ex[0]],t:sn.ex[1],px:sn.ex[2],py:sn.ex[3],lx:sn.ex[4],ly:sn.ex[5],fx:sn.ex[6],fy:sn.ex[7]}:null;corpses.length=0;(sn.cp||[]).forEach(c=>corpses.push({x:c[0],y:c[1]}));K.sb=sn.sb&&gens[sn.sb[0]]?{g:gens[sn.sb[0]],t:sn.sb[1]}:null;K.dr=sn.dr&&gens[sn.dr[0]]?{g:gens[sn.dr[0]],st:sn.dr[1],t:sn.dr[2]}:null;netPos(K,k,K.atk>0||K.stun>0||!!K.brk||!!K.gb||!!K.dr||!!K.sb||!!K.ea||!!K.ex);
+  K.gb=sn.gb&&SURV[sn.gb[0]]?{s:SURV[sn.gb[0]],st:sn.gb[1],t:sn.gb[2],n:sn.gb[3]|0}:null;K.ea=sn.ea&&SURV[sn.ea[0]]?{s:SURV[sn.ea[0]],t:sn.ea[1],px:sn.ea[2],py:sn.ea[3]}:null;K.ex=sn.ex&&SURV[sn.ex[0]]?{s:SURV[sn.ex[0]],t:sn.ex[1],px:sn.ex[2],py:sn.ex[3],lx:sn.ex[4],ly:sn.ex[5],fx:sn.ex[6],fy:sn.ex[7]}:null;corpses.length=0;(sn.cp||[]).forEach(c=>corpses.push({x:c[0],y:c[1]}));K.sb=sn.sb&&gens[sn.sb[0]]?{g:gens[sn.sb[0]],t:sn.sb[1]}:null;if(sn.jw&&gens[sn.jw[6]]){const a=sn.jw,g=gens[a[6]];if(!JW)JW=Object.assign(mkEnt(a[0],a[1]),{kc:2,skn:0,state:'ok',hp:2,fire:0,al:1,ph:0,t:0});JW.x=a[0];JW.y=a[1];JW.dir=a[2];JW.ph=a[3];JW.g=g;JW.dr=a[4]>=0?{g,st:a[4],t:a[5],amt:0,auto:true}:null;JW.al=a[7];JW.fire=a[8];}else JW=null;
+  K.dr=sn.dr&&gens[sn.dr[0]]?{g:gens[sn.dr[0]],st:sn.dr[1],t:sn.dr[2]}:null;netPos(K,k,K.atk>0||K.stun>0||!!K.brk||!!K.gb||!!K.dr||!!K.sb||!!K.ea||!!K.ex);
   SURV.forEach((e,i)=>{const a=sn.s[i];e.state=a[8];e.hp=a[9];e.hooks=a[10];e.hookT=a[11];e.hookObj=a[12]>=0?hooks[a[12]]:null;e.trapProg=a[13];e.unhookP=a[14];e.haste=a[15];e.ptBoost=a[15]===2?1:0;e.healP=a[16]||0;e.recov=a[17]||0;e.helpP=a[18]||0;e.ptUsed=!!a[19];e.ptSelf=!!a[20];e.gun=a[21]>=0?{t:a[21],shot:!!a[23]}:null;e.hookNear=a[22]||0;e.fire=a[24]||0;e.bl=a[25]||0;e.blCd=a[26]||0;
     netPos(e,a,e.state!=='ok'||!!e.trap||(!!K.gb&&K.gb.s===e));});
 }
-function clientSim(dt){rideTick(dt);if(K.ea)K.ea.t+=dt;if(K.ex)K.ex.t+=dt;if(K.gb)K.gb.t+=dt;if(K.dr)K.dr.t+=dt;if(K.sb)K.sb.t+=dt;
+function clientSim(dt){rideTick(dt);if(JW&&JW.dr)JW.dr.t+=dt;if(K.ea)K.ea.t+=dt;if(K.ex)K.ex.t+=dt;if(K.gb)K.gb.t+=dt;if(K.dr)K.dr.t+=dt;if(K.sb)K.sb.t+=dt;
   if(K.fk&&K.fk.st>0)K.fk.t+=dt;if(fkp){fkp.x+=fkp.vx*dt;fkp.y+=fkp.vy*dt;fkp.d+=FK_SPD*dt;if(fkp.d>FK_RANGE+60)fkp=null;}
   SURV.forEach(e=>{if(e.bl>0)e.bl=Math.max(0,e.bl-dt);});
   [K,...SURV].forEach(e=>{
@@ -592,6 +594,7 @@ const PERKS={
   lucky:{n:'Lucky Break',d:'Placeholder perk. Effect coming soon.'},breaths:{n:'Deep Breaths',d:'Placeholder perk. Effect coming soon.'},tinker:{n:'Tinker Hands',d:'Placeholder perk. Effect coming soon.'},
   grit:{n:"Brycen's Grit",d:'Placeholder perk. Effect coming soon.'},light:{n:'Light Foot',d:'Placeholder perk. Effect coming soon.'}},
  kill:{hound:{n:'Bloodhound',d:'Placeholder perk. Effect coming soon.'},press:{n:'Pressure Point',d:'Placeholder perk. Effect coming soon.'},grim:{n:'Grim Reach',d:'Placeholder perk. Effect coming soon.'},
+  wrath:{n:'Jimbobs Wrath',fn:true,s:'First hook: a burning Jimbob clone drinks 25% of the biggest gen.',d:'The first time you hook a survivor each match, a Lil Jimbob clone appears at the generator with the most progress and knocks every survivor off it. He drinks 25% of the generator, which then starts regressing, and finally burns and fades away.'},
   rusted:{n:'Hex: Rusted Chain',d:'Placeholder perk. Effect coming soon.'},instinct:{n:'Savage Instinct',d:'Placeholder perk. Effect coming soon.'},grasp:{n:'Iron Grasp',d:'Placeholder perk. Effect coming soon.'}}};
 const ITEMS={surv:['Med-Kit','Flashlight','Toolbox','Map','Key','Firecrackers','Brycen Plush'],kill:['Bear Trap Pack','Chain Hook','Rusty Saw','Lantern','Alarm Bell','Whetstone']};
 const ADDONS=['Rubber Grip','Padded Bandage','Spare Battery','Oil Can','Bright Lens','Sharp Edge','Duct Tape','Lucky Coin'];
@@ -600,6 +603,8 @@ const nodeCol=n=>n.final?'#ff4a3a':n.type==='perk'?PERKCOL:n.type==='item'?ITEMC
 const PERK_MAX=4;   // you can carry up to 4 perks at once
 function eqGet(role){if(!Array.isArray(SAVE.equip[role]))SAVE.equip[role]=SAVE.equip[role]?[SAVE.equip[role]]:[];return SAVE.equip[role];}
 function normPerks(x){const a=Array.isArray(x)?x:(x?[x]:[]),out=[];a.forEach(k=>{if(typeof k==='string'&&PERKS.surv[k]&&PERKS.surv[k].fn&&!out.includes(k)&&out.length<PERK_MAX)out.push(k);});return out;}
+function normKPerks(x){const a=Array.isArray(x)?x:(x?[x]:[]),out=[];a.forEach(k=>{if(typeof k==='string'&&PERKS.kill[k]&&PERKS.kill[k].fn&&!out.includes(k)&&out.length<PERK_MAX)out.push(k);});return out;}
+function localKPerk(){return eqGet('kill').filter(k=>SAVE.perks[k]&&PERKS.kill[k]&&PERKS.kill[k].fn).slice(0,PERK_MAX);}
 const hasPerk=(s,k)=>!!(s&&s.perks&&s.perks.includes(k));
 function localPerk(){return eqGet('surv').filter(k=>SAVE.perks[k]&&PERKS.surv[k]&&PERKS.surv[k].fn).slice(0,PERK_MAX);}
 
@@ -639,7 +644,7 @@ function genWeb(role,seed,lvl,force){if(force||mulberry(seed^0x5bd1e995)()<.01)r
     const lost=N.map((_,i)=>i).filter(i=>!seen.has(i));if(!lost.length)break;
     let b=null,bd=9;lost.forEach(a=>seen.forEach(c=>{const d=d2(a,c);if(d<bd){bd=d;b=[a,c];}}));link(b[0],b[1]);}
   // rewards
-  const free=N.map((_,i)=>i).filter(i=>i>0),pool=sshuf(Object.keys(PERKS[role]).filter(k=>!SAVE.perks[k]),rnd);
+  const free=N.map((_,i)=>i).filter(i=>i>0),pool=sshuf(Object.keys(PERKS[role]).filter(k=>!SAVE.perks[k]&&k!=='wrath'),rnd);
   let np=Math.min(pool.length,2+Math.floor(rnd()*3));
   if(role==='surv'&&!SAVE.perks.plot){const first=sshuf(rings[1],rnd)[0];N[first].type='perk';N[first].key='plot';pool.splice(pool.indexOf('plot'),1);np=Math.min(pool.length,np);}
   if(role==='surv'&&!SAVE.perks.blithe){let c=sshuf(rings[1].filter(i=>!N[i].type),rnd)[0];if(c===undefined){c=sshuf((rings[2]||[]).filter(i=>!N[i].type),rnd)[0];if(c!==undefined)link(0,c);}if(c!==undefined){N[c].type='perk';N[c].key='blithe';const pi=pool.indexOf('blithe');if(pi>=0)pool.splice(pi,1);np=Math.min(pool.length,np);}}
@@ -665,11 +670,12 @@ function catWeb(role,seed,lvl){
   while(q.length){const c=q.shift();N[c].nb.forEach(j=>{if(dd[j]<0){dd[j]=dd[c]+1;q.push(j);}});}
   N.forEach((n,i)=>{n.ring=i===0?0:dd[i]<=1?1:dd[i]<=3?2:dd[i]<=5?3:4;});   // ring = how far along the web from START
   // rewards: same rules as a normal web
-  const pool=sshuf(Object.keys(PERKS[role]).filter(k=>!SAVE.perks[k]),rnd);
+  const pool=sshuf(Object.keys(PERKS[role]).filter(k=>!SAVE.perks[k]&&k!=='wrath'),rnd);
   let np=Math.min(pool.length,2+Math.floor(rnd()*3));
   const nearS=sshuf(N[0].nb.slice(),rnd);
   if(role==='surv'&&!SAVE.perks.plot&&nearS.length){const c=nearS.shift();N[c].type='perk';N[c].key='plot';pool.splice(pool.indexOf('plot'),1);np=Math.min(pool.length,np);}
   if(role==='surv'&&!SAVE.perks.blithe&&nearS.length){const c=nearS.shift();N[c].type='perk';N[c].key='blithe';const pi=pool.indexOf('blithe');if(pi>=0)pool.splice(pi,1);np=Math.min(pool.length,np);}
+  if(role==='kill')N[CAT_NOSE].nb.forEach(i=>{N[i].type='perk';N[i].key='wrath';});   // Jimbobs Wrath lives ONLY on the two tiles right before the final reward
   sshuf(N.map((_,i)=>i).filter(i=>i>0&&i!==CAT_NOSE&&!N[i].type&&N[i].ring>=2),rnd).slice(0,np).forEach(i=>{N[i].type='perk';N[i].key=pool.shift();});
   const items=ITEMS[role];
   N.forEach((n,i)=>{
@@ -692,6 +698,11 @@ function newWeb(role,up,force){const old=SAVE.webs[role],lvl=old?(up?old.lvl+1:o
 window.forceCatWeb=function(r){newWeb(r||webUI.role,false,true);webUI.sel=-1;saveStore();};   // test helper: forceCatWeb() in the console
 function webGet(role){let ws=SAVE.webs[role];if(!ws||!ws.nodes||!ws.nodes.length){newWeb(role,false);saveStore();ws=SAVE.webs[role];}
   if(ws.v!==2){spreadWeb(ws.nodes);ws.v=2;saveStore();}
+  if(role==='kill'&&!ws.wr3){ws.wr3=1;   // Jimbobs Wrath is only on the two tiles right before the final reward of the Jimbob web
+    const cat=!!ws.nodes[0].cat,keep=i=>cat&&ws.nodes[CAT_NOSE]&&ws.nodes[CAT_NOSE].nb.includes(i);
+    ws.nodes.forEach((n,i)=>{if(n.key==='wrath'&&n.type==='perk'&&!ws.own.includes(i)&&!keep(i)){n.type='addon';n.key='a';n.name=ADDONS[0]+' ('+ITEMS.kill[0]+')';n.cost=60;}});
+    if(cat&&!SAVE.perks.wrath)ws.nodes[CAT_NOSE].nb.forEach(i=>{const n=ws.nodes[i];if(n&&!ws.own.includes(i)){n.type='perk';n.key='wrath';n.name=PERKS.kill.wrath.n;}});
+    saveStore();}
   if(role==='surv'&&!ws.bl3){ws.bl3=1;   // saved webs get Blithe added once, on an unbought plain node near the centre
     if(!SAVE.perks.blithe&&!ws.nodes.some(n=>n.key==='blithe')){const c=ws.nodes.map((n,i)=>i).filter(i=>i>0&&!ws.own.includes(i)&&ws.nodes[i].type!=='perk');
       const pick=c.filter(i=>ws.nodes[i].ring<=2).concat(c)[0];if(pick!==undefined){const n=ws.nodes[pick];n.type='perk';n.key='blithe';n.name=PERKS.surv.blithe.n;n.cost=Math.max(50,Math.round([0,120,220,340,500][n.ring]*2.2*(1+(ws.lvl||0)*.15)/10)*10);}}
@@ -708,6 +719,7 @@ let webUI={role:'surv',sel:-1,hov:-1};
 function webBuy(){const role=webUI.role,ws=webGet(role),i=webUI.sel;if(i<0||!webAvail(ws,i))return;const n=ws.nodes[i];
   if(SAVE.bp<n.cost){toast='Not enough Brycenpoints';toastT=2;return;}
   SAVE.bp-=n.cost;ws.own.push(i);
+  if(n.type==='perk'&&n.key==='wrath')ws.nodes.forEach((o,j)=>{if(j!==i&&o.key==='wrath'&&o.type==='perk'&&!ws.own.includes(j))ws.own.push(j);});   // the twin tile is the same perk
   if(n.type==='perk'){SAVE.perks[n.key]=1;{const e=eqGet(role);if(PERKS[role][n.key].fn&&e.length<PERK_MAX&&!e.includes(n.key))e.push(n.key);}}else SAVE.inv.push({r:role,t:n.type,n:n.name});
   if(n.final){SAVE.unlockedKillers=SAVE.unlockedKillers||{};SAVE.unlockedKillers.jimbob=1;toast='LIL JIMBOB unlocked (playable killer)';toastT=3.5;}
   tone(620,.2,'triangle',.15,0,true);
@@ -717,7 +729,7 @@ function webEquip(){const role=webUI.role,n=webGet(role).nodes[webUI.sel];if(!n|
 
 /* ---- PERK MENU: equip the perks you have unlocked (BRYCENWEB and the multiplayer lobby) ---- */
 let perkMenuOpen=false,perkMenuRole='surv';
-function perkSync(){if((menuPage==='lobbyH'||menuPage==='lobbyG')&&NET.mode==='host')lobbyUpdate();else if((menuPage==='lobbyH'||menuPage==='lobbyG')&&NET.mode==='client'&&NET.hostConn)netSend(NET.hostConn,{t:'lo',pk:localPerk(),nm:myName(),sk:mySkin(),kc:myKc()});}
+function perkSync(){if((menuPage==='lobbyH'||menuPage==='lobbyG')&&NET.mode==='host')lobbyUpdate();else if((menuPage==='lobbyH'||menuPage==='lobbyG')&&NET.mode==='client'&&NET.hostConn)netSend(NET.hostConn,{t:'lo',pk:localPerk(),kp:localKPerk(),nm:myName(),sk:mySkin(),kc:myKc()});}
 function perkToggle(role,key){const pk=PERKS[role]&&PERKS[role][key];if(!pk||!SAVE.perks[key])return false;
   if(!pk.fn){toast='This perk is a placeholder (effect coming soon)';toastT=2.5;return false;}
   const e=eqGet(role),ix=e.indexOf(key);
@@ -878,9 +890,11 @@ function menuButtons(){
     {x:210,y:VH-118,w:40,h:38,t:'>',on:true,fn:()=>cycleMine(1)},
     {x:20,y:VH-74,w:230,h:54,t:'START',on:true,fn:hostStart},
     {x:20,y:16,w:170,h:44,t:'PERKS '+localPerk().length+'/'+PERK_MAX,on:true,fn:perkOpen('surv')},
+    {x:200,y:16,w:200,h:44,t:'KILLER PERKS '+localKPerk().length+'/'+PERK_MAX,on:true,fn:perkOpen('kill')},
     {x:VW-250,y:VH-74,w:230,h:54,t:'CANCEL',on:true,fn:()=>{netLeave();menuPage='mp';}}];
   if(menuPage==='lobbyG')return[
     {x:20,y:16,w:170,h:44,t:'PERKS '+localPerk().length+'/'+PERK_MAX,on:true,fn:perkOpen('surv')},
+    {x:200,y:16,w:200,h:44,t:'KILLER PERKS '+localKPerk().length+'/'+PERK_MAX,on:true,fn:perkOpen('kill')},
     {x:20,y:VH-118,w:40,h:38,t:'<',on:true,fn:()=>cycleMine(-1)},
     {x:210,y:VH-118,w:40,h:38,t:'>',on:true,fn:()=>cycleMine(1)},
     {x:VW-250,y:VH-74,w:230,h:54,t:'LEAVE',on:true,fn:()=>{netLeave();menuPage='mp';}}];
@@ -933,14 +947,14 @@ function effSkins(){const sl=assign(),o=[],used=new Set();for(let i=0;i<sl.lengt
 function lobbyMe(){if(menuPage!=='lobbyH'&&menuPage!=='lobbyG')return null;const L=NET.mode==='host'?viewList(0):(NET.info?NET.info.list:[]);return L.find(e=>e.me)||null;}
 const lobbyKiller=()=>{const m=lobbyMe();return !!m&&m.s<0;};
 function cycleKc(d){SAVE.kc=(myKc()+d+KCH.length)%KCH.length;saveStore();
-  if(NET.mode==='host')lobbyUpdate();else if(NET.mode==='client'&&NET.hostConn)netSend(NET.hostConn,{t:'lo',pk:localPerk(),nm:myName(),sk:mySkin(),kc:myKc()});}
+  if(NET.mode==='host')lobbyUpdate();else if(NET.mode==='client'&&NET.hostConn)netSend(NET.hostConn,{t:'lo',pk:localPerk(),kp:localKPerk(),nm:myName(),sk:mySkin(),kc:myKc()});}
 const cycleMine=d=>lobbyKiller()?cycleKc(d):cycleSkin(d);
 function cycleSkin(d){
   const n=SKINS.length,inLobby=(menuPage==='lobbyH'||menuPage==='lobbyG'),L=inLobby?(NET.mode==='host'?viewList(0):(NET.info?NET.info.list:[])):[];
   const taken=k=>k>0&&L.some(e=>!e.me&&e.s>=0&&e.k===k);
   let nx=mySkin();for(let i=0;i<n;i++){nx=(nx+d+n)%n;if(!taken(nx))break;}
   SAVE.skin=nx;saveStore();
-  if(NET.mode==='host')lobbyUpdate();else if(NET.mode==='client'&&NET.hostConn)netSend(NET.hostConn,{t:'lo',pk:localPerk(),nm:myName(),sk:nx,kc:myKc()});
+  if(NET.mode==='host')lobbyUpdate();else if(NET.mode==='client'&&NET.hostConn)netSend(NET.hostConn,{t:'lo',pk:localPerk(),kp:localKPerk(),nm:myName(),sk:nx,kc:myKc()});
 }
 function drawSkinPicker(){const k=mySkin(),sk=SKINS[k],row=sk.row>=0?sk.row:0;
   ctx.textAlign='center';ctx.fillStyle='#8a8fa8';ctx.font='11px monospace';ctx.fillText('CHARACTER',100,VH-72);
@@ -955,7 +969,7 @@ function startMatch(role,cfg){
   const sk=cfg.sk||(()=>{const a=[0,0,0,0];if(me>=0)a[me]=mySkin();return a;})(),kc0=kcClamp(cfg.ksk!==undefined?cfg.ksk:myKc()),ksk=kc0;   // Lil Jimbob plays with BRYCENTRAP's power (bear traps): any kc other than 1 uses the trap kit
   SURV=NAMES.map((n,i)=>Object.assign(mkEnt((sp[i][0]+.5)*T,(sp[i][1]+.5)*T),{id:i,name:(cfg.nm&&cfg.nm[i])||(skinClamp(sk[i])>0?SKINS[skinClamp(sk[i])].n:n),spr:i,skn:skinClamp(sk[i]),hp:2,state:'ok',hooks:0,hookT:0,hookObj:null,trap:null,trapProg:0,haste:0,
     bot:!hs[i],perks:normPerks(cfg.pk?cfg.pk[i]:(hs[i]?localPerk():null)),ptUsed:false,ptSelf:false,recov:0,helpP:0,helpAct:0,ptBoost:0,working:null,unhookP:0,mode:'task',gen:null,rescue:null,loop:null,loopT:0,wait:0,escapeT:0}));
-  mtp=null;K=Object.assign(mkEnt((KILL_AT[0]+.5)*T,(KILL_AT[1]+.5)*T),{skn:0,kc:ksk,fk:{st:0,t:0,cd:0,hold:0,buf:null},traps:ksk===0?3:0,rd:{st:0,t:0,cd:0,h:0,sp:0,vx:0,vy:0},carry:null,stun:0,cd:0,atk:0,didHit:false,brk:null,bot:!hk,target:null,lastSeen:null,lostT:0,wait:0,placeT:8,gen:null,brkP:0});
+  mtp=null;JW=null;K=Object.assign(mkEnt((KILL_AT[0]+.5)*T,(KILL_AT[1]+.5)*T),{perks:hk?(cfg.kpk!==undefined?normKPerks(cfg.kpk):localKPerk()):[],wrathUsed:false,skn:0,kc:ksk,fk:{st:0,t:0,cd:0,hold:0,buf:null},traps:ksk===0?3:0,rd:{st:0,t:0,cd:0,h:0,sp:0,vx:0,vy:0},carry:null,stun:0,cd:0,atk:0,didHit:false,brk:null,bot:!hk,target:null,lastSeen:null,lostT:0,wait:0,placeT:8,gen:null,brkP:0});
   P=me<0?K:SURV[me];cam.x=P.x-VW/2;cam.y=P.y-VH/2;
   craters.length=0;corpses.length=0;state='play';setTC();NET.quiet=true;say(role==='killer'?'Hunt them down. Hook every Brycen.':'Repair 5 generators, then escape through the gates.',6);NET.quiet=false;
 }
@@ -969,7 +983,7 @@ function startTest(){
   for(let y=TR_Y0;y<=TR_Y1;y++)for(let x=TR_X0;x<=TR_X1;x++)grid[y][x]='.';   // big template room on the left
   for(let y=23;y<=25;y++)grid[y][TR_X1+1]='.';   // doorway into the main test room
   for(let y=2;y<=4;y++)for(let x=58;x<=60;x++)grid[y][x]='.';
-  gens=[{tx:35,ty:20,x:35.5*T,y:20.5*T,prog:0,done:false}];grid[20][35]='g';hooks=[{tx:24,ty:28,x:24.5*T,y:28.5*T,occ:null}];grid[28][24]='H';traps=[];winVaults={};winBlocked={};gensDone=0;gatesOpen=false;
+  gens=[{tx:24,ty:22,x:24.5*T,y:22.5*T,prog:0,done:false}];grid[22][24]='g';hooks=[{tx:24,ty:28,x:24.5*T,y:28.5*T,occ:null}];grid[28][24]='H';traps=[];winVaults={};winBlocked={};gensDone=0;gatesOpen=false;
   for(let y=23;y<=25;y++)grid[y][41]='G';   // test gate on the right wall of the test room
   exitSw=[{side:2,tiles:[[41,23],[41,24],[41,25]],tx:40,ty:22,x:41*T-20,y:22.5*T,wx:41.5*T,wy:22.5*T,face:2,prog:0,done:false,lastT:-1}];
   ramps=[];rampAt={};carDir=null;carRect=null;carSpr=null;tpRescan();
@@ -977,6 +991,7 @@ function startTest(){
   [[P,26,24],[SURV[1],23,22]].forEach(([e,x,y])=>{e.x=(x+.5)*T;e.y=(y+.5)*T;});
   SURV[2].state='escaped';SURV[3].state='escaped';
   K.x=59.5*T;K.y=3.5*T;cam.x=P.x-VW/2;cam.y=P.y-VH/2;
+  K.perks=localKPerk().length?localKPerk():['wrath'];K.wrathUsed=false;JW=null;
   testMode=true;msgs=[];say('Test room: vault the window, drop/pick up the pallet, heal the red Brycen.',7);
 }
 function checkEnd(){
@@ -1011,7 +1026,7 @@ function lockSide(s,key,cx,cy,d,dt,front){
     s._ls=opts[0];s._lk=key;}
   s._lt=time;const o=s._ls,k=Math.min(1,dt*16);
   s.x+=(o.px-s.x)*k;s.y+=(o.py-s.y)*k;s.dir=o.dy>0?3:o.dy<0?0:o.dx>0?1:2;s.fx=-o.dx;s.fy=-o.dy;s.moved=false;}
-function actGen(s,g,dt){if(g.done)return;g.reg=false;g.prog=Math.min(1,g.prog+dt/GEN_T);s.working=g;lockSide(s,'g'+g.tx+','+g.ty,g.x,g.y,37,dt,false);awardRate(s,'OBJ',13,dt,'Repairing');
+function actGen(s,g,dt){if(g.done||g.wrath)return;g.reg=false;g.prog=Math.min(1,g.prog+dt/GEN_T);s.working=g;lockSide(s,'g'+g.tx+','+g.ty,g.x,g.y,37,dt,false);awardRate(s,'OBJ',13,dt,'Repairing');
   if(g.prog>=1){g.done=true;gensDone++;awardBP(s,'OBJ',250,'Generator complete');say('Generator complete ('+gensDone+'/5)');tone(520,.3,'square',.15);if(gensDone>=5&&!gatesOpen)openGates();}}
 function unhook(t){const hk=t.hookObj;if(!hk)return;t.gun=null;t.hookNear=0;hk.occ=null;t.hookObj=null;t.state='ok';t.hp=1;t.healP=0;
   for(const[dx,dy]of[[0,1],[0,-1],[1,0],[-1,0]]){const nx=hk.tx+dx,ny=hk.ty+dy;if(!solidT(nx,ny)){t.x=(nx+.5)*T;t.y=(ny+.5)*T;break;}}
@@ -1322,7 +1337,7 @@ function gbHook(s,hk){   // thrown into a hook: hooked on the spot (counts as a 
   K.gb=null;s.vOff=0;s.hooks++;s.state='hooked';s.hookObj=hk;hk.occ=s;s.x=hk.x;s.y=hk.y+10;s.haste=0;K.cd=1.5;
   if(K.rd){K.rd.cd=0;K.rd.slow=0;}
   tone(120,.5,'sawtooth',.25,40);tone(700,.18,'square',.1,1100);awardBP(K,'SAC',500,'Hooked '+s.name);
-  if(s.hooks>=3){killSurv(s);return;}s.hookT=s.hooks===1?80:40;say(s.name+' was thrown onto a hook ('+s.hooks+'/3)',5);}
+  if(s.hooks>=3){killSurv(s);return;}s.hookT=s.hooks===1?80:40;say(s.name+' was thrown onto a hook ('+s.hooks+'/3)',5);wrathTrigger();}
 function gbMove(s,dx,dy){const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/6));for(let i=0;i<n;i++)moveEnt(s,dx/n,dy/n,11);}
 function gbTick(dt){const g=K.gb,s=g.s;
   if(!s||s.state==='dead'||s.state==='escaped'||s.state==='hooked'||s.state==='carried'){gbEnd(false);return;}
@@ -1356,7 +1371,7 @@ function drTick(dt){const d=K.dr,g=d.g;d.t+=dt;K.moved=false;drFace(dt);
   if(d.st===0){if(d.t>=DR_REACH){d.st=1;d.t=0;wooshSfx();}}
   else if(d.st===1){if(d.t>=DR_LIFT){d.st=2;d.t=0;}}
   else if(d.st===2){if(d.t>.2){const q=Math.min(g.prog,DR_RATE*dt);g.prog-=q;d.amt+=q;d.gt=(d.gt||0)+dt;if(d.gt>.22){d.gt=0;tone(150+Math.random()*40,.09,'sine',.09,80);}}
-    if(g.prog<=0||(d.auto&&d.amt>=DR_AUTO)){d.st=3;d.t=0;}}
+    if(g.prog<=0||(d.auto&&d.amt>=(d.lim||DR_AUTO))){d.st=3;d.t=0;}}
   else if(d.t>=DR_DOWN){K.dr=null;K.cd=.3;tone(90,.14,'square',.1,60);}}
 function drGenSpr(cx,cy,sc,rot,g){ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.scale(sc,sc);
   ctx.fillStyle='#2b2b30';ctx.fillRect(-19,-17,38,34);ctx.fillStyle=g.done?'#2fd05a':'#7a6a20';ctx.fillRect(-15,-13,30,11);
@@ -1381,6 +1396,29 @@ function drDraw(pass){const d=K.dr,g=d.g;if(!(isVis(K.x,K.y)||P===K))return;
         ctx.fillStyle='#ffd23a';ctx.fillRect(Math.round(spx-2),Math.round(spy-2),4,3);ctx.restore();}}
   }
   armPair(sx,sy,gx,gy+10*sc,1,pass);}
+
+/* ---- PERK: JIMBOBS WRATH.  The first time the killer hooks someone, a burning Lil Jimbob clone appears at the generator with the most progress, knocks every survivor off it,
+   drinks 25% of the generator (the generator then regresses) and finally burns and fades away.  He reuses the Lil Jimbob drink animation by briefly standing in for K. ---- */
+let JW=null;const JW_DRINK=.25,JW_FADE=2.4,JW_APPEAR=.35;
+function withJW(f){const sv=K;K=JW;try{f();}finally{K=sv;}}
+function wrathTrigger(){if(NET.mode==='client'||!K||!K.perks||!K.perks.includes('wrath')||K.wrathUsed)return;K.wrathUsed=true;
+  let g=null;gens.forEach(o=>{if(!o.done&&o.prog>0&&(!g||o.prog>g.prog))g=o;});if(!g)return;
+  JW=Object.assign(mkEnt(g.x-38,g.y),{kc:2,skn:0,state:'ok',hp:2,fire:0,al:0,ph:0,t:0,g,dr:null,dir:2});g.wrath=true;
+  SURV.forEach(s=>{if(s.state!=='ok'||s.vault)return;if(!(s.working===g||dist(s,g)<62))return;   // knock everyone off the generator
+    let dx=s.x-g.x,dy=s.y-g.y;const l=Math.hypot(dx,dy);if(l<1){dx=0;dy=1;}else{dx/=l;dy/=l;}
+    for(const r of[74,60,46,34]){const nx=g.x+dx*r,ny=g.y+dy*r;if(!hitT(nx,ny,9)){s.x=nx;s.y=ny;break;}}
+    s.working=null;s.gen=null;s._lk=null;s.moved=false;s.haste=Math.max(s.haste||0,.8);});
+  for(let i=0;i<16;i++){const a=Math.random()*6.283,v=50+Math.random()*160;fxAdd(g.x,g.y+30,Math.cos(a)*v,Math.sin(a)*v-40,.4+Math.random()*.3,['#ff9d1a','#ffd23a','#fff2b0','#444'][i%4],3);}
+  tone(120,.5,'sawtooth',.22,420);say('JIMBOBS WRATH!',4);}
+function wrathTick(dt){const j=JW;if(!j||NET.mode==='client')return;j.t+=dt;
+  if(j.ph===0){j.al=Math.min(1,j.t/JW_APPEAR);if(j.t>=JW_APPEAR){j.ph=1;j.dr={g:j.g,st:0,t:0,amt:0,auto:true,lim:JW_DRINK};tone(200,.16,'sawtooth',.1,420);}}
+  else if(j.ph===1){withJW(()=>drTick(dt));j.al=1;
+    if(!j.dr){const g=j.g;g.wrath=false;if(g.prog>0&&!g.done)g.reg=true;j.ph=2;j.t=0;j.moved=false;tone(260,.4,'sawtooth',.2,-120);   // done drinking: the generator regresses, he catches fire
+      for(let i=0;i<10;i++){const a=Math.random()*6.283,v=30+Math.random()*90;fxAdd(j.x,j.y-6,Math.cos(a)*v,Math.sin(a)*v-50,.4+Math.random()*.3,['#ff6a1a','#ffd23a','#ff9d1a'][i%3],3);}}}
+  else{j.al=Math.max(0,1-j.t/JW_FADE);j.fire=Math.max(.03,j.al);if(Math.random()<dt*14)fxAdd(j.x+(Math.random()-.5)*16,j.y-4,(Math.random()-.5)*20,-40-Math.random()*30,.5,'#ff9d1a',2);
+    if(j.t>=JW_FADE){JW=null;}}}
+function drawJW(){const j=JW;if(!j||!(isVis(j.x,j.y)||P===K))return;
+  withJW(()=>{ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,j.al));drawShadow(j.x,j.y,20);if(j.dr)drawGrabArms(0);drawChar(j,1.35);if(j.dr)drawGrabArms(1);ctx.restore();drawBurn(j);});}
 
 /* ---- KICK / STAB A GENERATOR (Brycentrap kicks, the Red Knight stabs it with his greatsword).  The hit takes 8% off at once and the generator then regresses at 75% of a survivor's repair speed until someone works on it again. ---- */
 const GEN_REG=.75/GEN_T,SB_T=.9,SB_HIT=.5;   // a kick / stab takes 0.9s, the hit lands at 0.5s
@@ -1615,7 +1653,7 @@ function kResolve(){let best=null,bd=1e9;SURV.forEach(s=>{if(s.state!=='ok')retu
 function snapVault(s){if(s.vault){s.x=s.vault.ex;s.y=s.vault.ey;s.vault=null;s.vOff=0;}}
 function kPickup(s){if(K.kc===2&&s.hooks>=2){eaStart(s);return;}if(K.kc===1&&s.hooks>=2){exStart(s);return;}snapVault(s);s.ptSelf=false;K.carry=s;s.state='carried';freeTrap(s);say('Carrying '+s.name);}
 function kHook(hk){const s=K.carry;K.carry=null;s.hooks++;s.state='hooked';s.hookObj=hk;hk.occ=s;s.x=hk.x;s.y=hk.y+10;
-  tone(120,.5,'sawtooth',.25,40);awardBP(K,'SAC',500,'Hooked '+s.name);if(s.hooks>=3){killSurv(s);return;}s.hookT=s.hooks===1?80:40;say(s.name+' was hooked ('+s.hooks+'/3)',5);}
+  tone(120,.5,'sawtooth',.25,40);awardBP(K,'SAC',500,'Hooked '+s.name);if(s.hooks>=3){killSurv(s);return;}s.hookT=s.hooks===1?80:40;say(s.name+' was hooked ('+s.hooks+'/3)',5);wrathTrigger();}
 function kPlaceTrap(){if(K.kc===1||K.traps<=0||K.carry||K.vault)return;const tx=Math.floor(K.x/T),ty=Math.floor(K.y/T);
   if(traps.some(t=>t.on&&Math.hypot(t.x-K.x,t.y-K.y)<30))return;K.traps--;traps.push({x:K.x,y:K.y,on:true,armed:true,caught:null});tone(300,.1,'square',.1,200);}
 function kPickTrap(t){if(K.traps>=3||t.caught)return false;t.on=false;K.traps++;return true;}
@@ -1816,7 +1854,7 @@ function updSurv(s,dt){
   if(s.state==='ok'&&gatesOpen&&grid[Math.floor(s.y/T)][Math.floor(s.x/T)]==='X'){if(testMode){say('Escaped! Test gate reset.',4);tone(660,.3,'square',.15);tpGateReset();s.x=26.5*T;s.y=24.5*T;}else{s.state='escaped';awardBP(s,'SUR',1000,'Escaped');say(s.name+' escaped!',6);tone(660,.3,'square',.15);checkEnd();}}
 }
 function updKiller(dt){
-  const k=K;k.moved=false;if(k.cd>0)k.cd-=dt;fkTick(dt);rideTick(dt);
+  const k=K;k.moved=false;if(k.cd>0)k.cd-=dt;fkTick(dt);rideTick(dt);wrathTick(dt);
   if(k.stun>0){if(k.gb)gbEnd(false);if(k.ex)exDrop();k.dr=null;k.sb=null;k.stun-=dt;return;}
   if(k.ea){eaTick(dt);return;}
   if(k.ex){exTick(dt);return;}
@@ -1859,7 +1897,7 @@ tpBind('tpBot',()=>{
   Object.assign(b,{state:'ok',hp:2,tpBot:true,bot:true,x:P.x+o[0],y:P.y+o[1],hooks:0,hookT:0,hookObj:null,gun:null,hookNear:0,vault:null,vOff:0,haste:0,mode:'task',gen:null,rescue:null,loop:null,loopT:0,wait:0,escapeT:0,working:null,helpP:0,healP:0});
   say(b.name+' joined as a bot',3);});
 tpBind('tpRmBot',()=>{SURV.forEach((q,i)=>{if(q.tpBot){q.tpBot=false;q.state='escaped';q.x=(1.5)*T;q.y=(1.5)*T;q.vault=null;}});say('Bots removed',3);});
-tpBind('tpHook',()=>{const d=SURV[1],hk=hooks[0];if(d.state==='hooked'){d.gun=null;d.hookNear=0;unhook(d);}else{d.state='hooked';d.hooks=1;d.hookObj=hk;hk.occ=d;d.x=hk.x;d.y=hk.y+10;d.hookT=80;d.hookNear=0;d.gun=null;}});
+tpBind('tpHook',()=>{const d=SURV[1],hk=hooks[0];if(d.state==='hooked'){d.gun=null;d.hookNear=0;unhook(d);}else{d.state='hooked';d.hooks=1;d.hookObj=hk;hk.occ=d;d.x=hk.x;d.y=hk.y+10;d.hookT=80;d.hookNear=0;d.gun=null;if(!JW){K.wrathUsed=false;wrathTrigger();}}});
 tpBind('tpKc',()=>{K.kc=K.kc===1?0:1;K.traps=K.kc===1?0:3;K.fk={st:0,t:0,cd:0,hold:0,buf:null};fkp=null;setTC();say('Killer: '+KCH[K.kc].n,3);});
 tpBind('tpKnear',()=>{const hk=hooks[0];K.tpOn=true;if(Math.hypot(K.x-hk.x,K.y-hk.y)<200){K.x=59.5*T;K.y=3.5*T;}else{K.x=hk.x+110;K.y=hk.y-20;K.stun=0;}});
 tpBind('tpCamp',()=>{const d=SURV[1];if(d.state==='hooked')d.hookNear=(d.hookNear||0)+15;});
@@ -1910,7 +1948,7 @@ function update(dt){
   tpUpdate();
   if(state!=='play'){inp.ePress=inp.atk=inp.trap=false;inp.ft=null;return;}
   if(NET.mode==='client')clientSim(dt);
-  else if(testMode){time+=dt;if(P===K)updKiller(dt);else updSurv(P,dt);SURV.forEach(q=>{if(q.tpBot&&q!==P)updSurv(q,dt);});{const d=SURV[1];if(d.state==='hooked'&&d!==P){d.hookT=Math.max(d.hookT,60);updSurv(d,dt);}}winTick();}
+  else if(testMode){time+=dt;if(P===K)updKiller(dt);else{updSurv(P,dt);wrathTick(dt);}SURV.forEach(q=>{if(q.tpBot&&q!==P)updSurv(q,dt);});{const d=SURV[1];if(d.state==='hooked'&&d!==P){d.hookT=Math.max(d.hookT,60);updSurv(d,dt);}}winTick();}
   else{time+=dt;SURV.forEach(s=>updSurv(s,dt));updKiller(dt);winTick();chaseTick(dt);}
   if(state!=='play'){inp.ePress=inp.atk=inp.trap=false;inp.ft=null;return;}
   if(NET.mode!=='client')gens.forEach(g=>{if(g.reg&&!g.done){g.prog=Math.max(0,g.prog-dt*GEN_REG);if(g.prog<=0)g.reg=false;}});   // a kicked generator slowly loses progress until a survivor works on it again
@@ -1978,7 +2016,7 @@ function drawTile(tx,ty,showTraps){
     ctx.strokeStyle='#2a0303';ctx.lineWidth=2;for(let i=1;i<4;i++){ctx.beginPath();if(cr==='y'){ctx.moveTo(sx+i*12,sy+T/2-9);ctx.lineTo(sx+i*12,sy+T/2+9);}else{ctx.moveTo(sx+T/2-9,sy+i*12);ctx.lineTo(sx+T/2+9,sy+i*12);}ctx.stroke();}}
   else if(c==='b'){ctx.fillStyle='#2a2208';ctx.fillRect(sx+3,sy+3,T-6,T-6);ctx.strokeStyle='#7a6a14';ctx.lineWidth=3;ctx.strokeRect(sx+4.5,sy+4.5,T-9,T-9);
     ctx.strokeStyle='#4a3010';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(sx+6,sy+10);ctx.lineTo(sx+T-6,sy+T-10);ctx.moveTo(sx+6,sy+T-10);ctx.lineTo(sx+T-6,sy+10);ctx.stroke();}
-  else if(c==='g'){const g=gens.find(o=>o.tx===tx&&o.ty===ty);if(K&&K.dr&&K.dr.g===g&&K.dr.st>=1)return;ctx.fillStyle='#2b2b30';ctx.fillRect(sx+5,sy+7,38,34);ctx.fillStyle=g.done?'#2fd05a':'#7a6a20';ctx.fillRect(sx+9,sy+11,30,11);
+  else if(c==='g'){const g=gens.find(o=>o.tx===tx&&o.ty===ty);if((K&&K.dr&&K.dr.g===g&&K.dr.st>=1)||(JW&&JW.dr&&JW.dr.g===g&&JW.dr.st>=1))return;ctx.fillStyle='#2b2b30';ctx.fillRect(sx+5,sy+7,38,34);ctx.fillStyle=g.done?'#2fd05a':'#7a6a20';ctx.fillRect(sx+9,sy+11,30,11);
     ctx.fillStyle='#111';ctx.fillRect(sx+9,sy+27,30,8);ctx.fillStyle=g.done?'#7dff9c':'#ffd23a';ctx.fillRect(sx+9,sy+27,30*g.prog,8);ctx.strokeStyle='#666';ctx.lineWidth=1;ctx.strokeRect(sx+5.5,sy+7.5,37,33);}
   else if(c==='H'){ctx.fillStyle='#555';ctx.fillRect(sx+20,sy+8,8,34);ctx.fillStyle='#333';ctx.fillRect(sx+12,sy+38,24,6);ctx.strokeStyle='#c33';ctx.lineWidth=4;ctx.beginPath();ctx.arc(sx+24,sy+14,9,Math.PI*.1,Math.PI*1.1,true);ctx.stroke();}
 }
@@ -2306,6 +2344,19 @@ function drawMini(v){
   SURV.forEach(s=>{if(playerRole!=='killer'&&s!==v&&s.state==='ok'&&isVis(s.x,s.y)){ctx.fillStyle=mapCol(s);ctx.fillRect(mx+s.x/T*sc-1,my+s.y/T*sc-1,4,4);}});
   if(gatesOpen)exitSw.forEach(w=>{if(!w.done){ctx.fillStyle=pulse%1<.5?'#ffd23a':'#fff';ctx.fillRect(mx+w.tx*sc-2,my+w.ty*sc-2,5,5);}});
 }
+/* orange arrow badge (with the hook sprite in it) pointing at each hooked teammate: pinned to the screen edge when they're off-screen, bobbing over their head when they're visible */
+function drawHookArrows(v){if(playerRole==='killer'||!v)return;
+  SURV.forEach(s=>{if(s===v||s.state!=='hooked')return;
+    const sx=s.x-cam.x,sy=s.y-cam.y,m=44,R=19,on=sx>m&&sx<VW-m&&sy>m+30&&sy<VH-m;let ax,ay,ang;
+    if(on){ax=sx;ay=sy-62+Math.sin(pulse*6)*4;ang=Math.PI/2;}
+    else{const cx=VW/2,cy=VH/2,dx=sx-cx,dy=sy-cy,k=Math.min((VW/2-m)/Math.max(Math.abs(dx),.001),(VH/2-m)/Math.max(Math.abs(dy),.001));ax=cx+dx*k;ay=cy+dy*k;ang=Math.atan2(dy,dx);}
+    ctx.save();ctx.translate(Math.round(ax),Math.round(ay));ctx.globalAlpha=.88+.12*Math.sin(pulse*7);
+    ctx.save();ctx.rotate(ang);ctx.fillStyle='#ff8a1a';ctx.strokeStyle='#5a2400';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(R+15,0);ctx.lineTo(R-3,-11);ctx.lineTo(R-3,11);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();
+    ctx.fillStyle='#ff8a1a';ctx.strokeStyle='#5a2400';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.stroke();ctx.fill();
+    ctx.fillStyle='#ffe9cc';ctx.beginPath();ctx.arc(0,0,R-4,0,7);ctx.fill();
+    ctx.save();ctx.scale(.64,.64);ctx.translate(-24,-24);   // the map's hook sprite, drawn at its own 48px tile scale
+    ctx.fillStyle='#555';ctx.fillRect(20,8,8,34);ctx.fillStyle='#333';ctx.fillRect(12,38,24,6);ctx.strokeStyle='#c33';ctx.lineWidth=4;ctx.beginPath();ctx.arc(24,14,9,Math.PI*.1,Math.PI*1.1,true);ctx.stroke();
+    ctx.restore();ctx.restore();});}
 function drawHUD(v){
   ctx.textAlign='center';
   // gens
@@ -2439,8 +2490,8 @@ function draw(){
   traps.forEach(t=>{if(!t.on)return;const sx=t.x-cam.x,sy=t.y-cam.y;if(sx<-30||sx>VW+30||sy<-30||sy>VH+30)return;
     const show=(v===K)||(isVis(t.x,t.y)&&(!t.armed||Math.hypot(v.x-t.x,v.y-t.y)<170));if(show)drawTrapIcon(sx,sy,t.armed);});
   drawRamps();drawCraters();drawCorpses();
-  const ents=[...SURV.map(s=>({y:s.y,f:()=>{drawSurv(s);drawBurn(s);}})),{y:K.y,f:drawKiller}].sort((a,b)=>a.y-b.y);ents.forEach(o=>o.f());drawGrabArms(1);drawPellets();drawFx();
-  drawFog(v);drawRedLight(v);drawMini(v);drawHUD(v);drawFkHud();fkRefresh();drawBPFeed();drawHealHud(v);drawDownHud(v);drawPerkRow(v);perkRefresh();
+  const ents=[...SURV.map(s=>({y:s.y,f:()=>{drawSurv(s);drawBurn(s);}})),{y:K.y,f:drawKiller},...(JW?[{y:JW.y,f:drawJW}]:[])].sort((a,b)=>a.y-b.y);ents.forEach(o=>o.f());drawGrabArms(1);drawPellets();drawFx();
+  drawFog(v);drawRedLight(v);drawMini(v);drawHUD(v);drawHookArrows(v);drawFkHud();fkRefresh();drawBPFeed();drawHealHud(v);drawDownHud(v);drawPerkRow(v);perkRefresh();
   if(state==='end'&&endInfo){ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(0,0,VW,VH);ctx.textAlign='center';ctx.fillStyle=endInfo.col;ctx.font='bold 56px monospace';ctx.fillText(endInfo.title,VW/2,VH/2-60);
     ctx.fillStyle='#ccc';ctx.font='18px monospace';ctx.fillText('Escaped: '+endInfo.esc+'   Sacrificed: '+endInfo.dead,VW/2,VH/2-20);
     SURV.forEach((s,i)=>{ctx.fillStyle=uiCol(s);ctx.font='15px monospace';ctx.fillText(s.name+' - '+(s.state==='escaped'?'ESCAPED':'SACRIFICED'),VW/2,VH/2+14+i*22);});
