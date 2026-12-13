@@ -361,7 +361,7 @@ function hostStart(){
 const sEnt=e=>[Math.round(e.x),Math.round(e.y),e.dir,e.moved?1:0,Math.round(e.fx*100)/100,Math.round(e.fy*100)/100,Math.round(e.vOff||0),e.vault?1:0];
 function hostBroadcast(dt){
   NET.acc+=dt;if(NET.acc<.05)return;NET.acc=0;
-  netBroadcast({t:'s',sb:K.sb&&gens.indexOf(K.sb.g)>=0?[gens.indexOf(K.sb.g),Math.round(K.sb.t*100)/100]:0,dr:K.dr&&gens.indexOf(K.dr.g)>=0?[gens.indexOf(K.dr.g),K.dr.st,Math.round(K.dr.t*100)/100]:0,gb:K.gb&&K.gb.s?[K.gb.s.id,K.gb.st,Math.round(K.gb.t*100)/100,K.gb.n|0]:0,ea:K.ea&&K.ea.s?[K.ea.s.id,Math.round(K.ea.t*100)/100,Math.round(K.ea.px),Math.round(K.ea.py)]:0,mp:mtp?[Math.round(mtp.x),Math.round(mtp.y),Math.round(mtp.a*100)/100,Math.round(mtp.d),Math.round(mtp.sp),mtp.air?1:0,Math.round(mtp.lf||0)]:0,fp:fkp?[Math.round(fkp.x),Math.round(fkp.y),Math.round(fkp.a*100)/100,Math.round(fkp.d)]:0,gd:gensDone,go:gatesOpen?1:0,sw:exitSw.map(w=>[Math.round(w.prog*1000),w.done?1:0]),
+  netBroadcast({t:'s',sb:K.sb&&gens.indexOf(K.sb.g)>=0?[gens.indexOf(K.sb.g),Math.round(K.sb.t*100)/100]:0,dr:K.dr&&gens.indexOf(K.dr.g)>=0?[gens.indexOf(K.dr.g),K.dr.st,Math.round(K.dr.t*100)/100]:0,gb:K.gb&&K.gb.s?[K.gb.s.id,K.gb.st,Math.round(K.gb.t*100)/100,K.gb.n|0]:0,ea:K.ea&&K.ea.s?[K.ea.s.id,Math.round(K.ea.t*100)/100,Math.round(K.ea.px),Math.round(K.ea.py)]:0,ex:K.ex&&K.ex.s?[K.ex.s.id,Math.round(K.ex.t*100)/100,Math.round(K.ex.px),Math.round(K.ex.py),Math.round(K.ex.lx),Math.round(K.ex.ly),K.ex.fx,K.ex.fy]:0,cp:corpses.map(c=>[Math.round(c.x),Math.round(c.y)]),mp:mtp?[Math.round(mtp.x),Math.round(mtp.y),Math.round(mtp.a*100)/100,Math.round(mtp.d),Math.round(mtp.sp),mtp.air?1:0,Math.round(mtp.lf||0)]:0,fp:fkp?[Math.round(fkp.x),Math.round(fkp.y),Math.round(fkp.a*100)/100,Math.round(fkp.d)]:0,gd:gensDone,go:gatesOpen?1:0,sw:exitSw.map(w=>[Math.round(w.prog*1000),w.done?1:0]),
     gp:gens.map(g=>Math.round(g.prog*1000)),gn:gens.map(g=>g.done?1:0).join(''),
     h:hooks.map(h=>h.occ?h.occ.id:-1),lo:loopObjs.map(o=>grid[o.ty][o.tx]).join(''),
     tr:traps.map(t=>[Math.round(t.x),Math.round(t.y),t.on?1:0,t.armed?1:0,t.caught?t.caught.id:-1]),
@@ -449,11 +449,11 @@ function applySnap(sn){
   traps.length=0;sn.tr.forEach(a=>traps.push({x:a[0],y:a[1],on:!!a[2],armed:!!a[3],caught:a[4]>=0?SURV[a[4]]:null}));
   SURV.forEach(s=>{s.trap=null;});traps.forEach(t=>{if(t.caught)t.caught.trap=t;});
   const k=sn.k;K.traps=k[8];K.carry=k[9]>=0?SURV[k[9]]:null;K.atk=k[10];K.stun=k[11];K.brk=k[12]>=0?{tx:k[12],ty:k[13]}:null;K.brkP=k[14];K.cd=k[15]||0;if(K.fk){const ns=k[16]|0;if(ns!==K.fk.st)K.fk.t=0;K.fk.st=ns;K.fk.cd=k[17]||0;}if(K.rd){const ns=k[18]|0;if(ns!==K.rd.st)K.rd.t=0;K.rd.st=ns;K.rd.h=k[19]||0;K.rd.sp=k[20]||0;}
-  K.gb=sn.gb&&SURV[sn.gb[0]]?{s:SURV[sn.gb[0]],st:sn.gb[1],t:sn.gb[2],n:sn.gb[3]|0}:null;K.ea=sn.ea&&SURV[sn.ea[0]]?{s:SURV[sn.ea[0]],t:sn.ea[1],px:sn.ea[2],py:sn.ea[3]}:null;K.sb=sn.sb&&gens[sn.sb[0]]?{g:gens[sn.sb[0]],t:sn.sb[1]}:null;K.dr=sn.dr&&gens[sn.dr[0]]?{g:gens[sn.dr[0]],st:sn.dr[1],t:sn.dr[2]}:null;netPos(K,k,K.atk>0||K.stun>0||!!K.brk||!!K.gb||!!K.dr||!!K.sb||!!K.ea);
+  K.gb=sn.gb&&SURV[sn.gb[0]]?{s:SURV[sn.gb[0]],st:sn.gb[1],t:sn.gb[2],n:sn.gb[3]|0}:null;K.ea=sn.ea&&SURV[sn.ea[0]]?{s:SURV[sn.ea[0]],t:sn.ea[1],px:sn.ea[2],py:sn.ea[3]}:null;K.ex=sn.ex&&SURV[sn.ex[0]]?{s:SURV[sn.ex[0]],t:sn.ex[1],px:sn.ex[2],py:sn.ex[3],lx:sn.ex[4],ly:sn.ex[5],fx:sn.ex[6],fy:sn.ex[7]}:null;corpses.length=0;(sn.cp||[]).forEach(c=>corpses.push({x:c[0],y:c[1]}));K.sb=sn.sb&&gens[sn.sb[0]]?{g:gens[sn.sb[0]],t:sn.sb[1]}:null;K.dr=sn.dr&&gens[sn.dr[0]]?{g:gens[sn.dr[0]],st:sn.dr[1],t:sn.dr[2]}:null;netPos(K,k,K.atk>0||K.stun>0||!!K.brk||!!K.gb||!!K.dr||!!K.sb||!!K.ea||!!K.ex);
   SURV.forEach((e,i)=>{const a=sn.s[i];e.state=a[8];e.hp=a[9];e.hooks=a[10];e.hookT=a[11];e.hookObj=a[12]>=0?hooks[a[12]]:null;e.trapProg=a[13];e.unhookP=a[14];e.haste=a[15];e.ptBoost=a[15]===2?1:0;e.healP=a[16]||0;e.recov=a[17]||0;e.helpP=a[18]||0;e.ptUsed=!!a[19];e.ptSelf=!!a[20];e.gun=a[21]>=0?{t:a[21],shot:!!a[23]}:null;e.hookNear=a[22]||0;e.fire=a[24]||0;e.bl=a[25]||0;e.blCd=a[26]||0;
     netPos(e,a,e.state!=='ok'||!!e.trap||(!!K.gb&&K.gb.s===e));});
 }
-function clientSim(dt){rideTick(dt);if(K.ea)K.ea.t+=dt;if(K.gb)K.gb.t+=dt;if(K.dr)K.dr.t+=dt;if(K.sb)K.sb.t+=dt;
+function clientSim(dt){rideTick(dt);if(K.ea)K.ea.t+=dt;if(K.ex)K.ex.t+=dt;if(K.gb)K.gb.t+=dt;if(K.dr)K.dr.t+=dt;if(K.sb)K.sb.t+=dt;
   if(K.fk&&K.fk.st>0)K.fk.t+=dt;if(fkp){fkp.x+=fkp.vx*dt;fkp.y+=fkp.vy*dt;fkp.d+=FK_SPD*dt;if(fkp.d>FK_RANGE+60)fkp=null;}
   SURV.forEach(e=>{if(e.bl>0)e.bl=Math.max(0,e.bl-dt);});
   [K,...SURV].forEach(e=>{
@@ -957,7 +957,7 @@ function startMatch(role,cfg){
     bot:!hs[i],perks:normPerks(cfg.pk?cfg.pk[i]:(hs[i]?localPerk():null)),ptUsed:false,ptSelf:false,recov:0,helpP:0,helpAct:0,ptBoost:0,working:null,unhookP:0,mode:'task',gen:null,rescue:null,loop:null,loopT:0,wait:0,escapeT:0}));
   mtp=null;K=Object.assign(mkEnt((KILL_AT[0]+.5)*T,(KILL_AT[1]+.5)*T),{skn:0,kc:ksk,fk:{st:0,t:0,cd:0,hold:0,buf:null},traps:ksk===0?3:0,rd:{st:0,t:0,cd:0,h:0,sp:0,vx:0,vy:0},carry:null,stun:0,cd:0,atk:0,didHit:false,brk:null,bot:!hk,target:null,lastSeen:null,lostT:0,wait:0,placeT:8,gen:null,brkP:0});
   P=me<0?K:SURV[me];cam.x=P.x-VW/2;cam.y=P.y-VH/2;
-  craters.length=0;state='play';setTC();NET.quiet=true;say(role==='killer'?'Hunt them down. Hook every Brycen.':'Repair 5 generators, then escape through the gates.',6);NET.quiet=false;
+  craters.length=0;corpses.length=0;state='play';setTC();NET.quiet=true;say(role==='killer'?'Hunt them down. Hook every Brycen.':'Repair 5 generators, then escape through the gates.',6);NET.quiet=false;
 }
 const TR_X0=2,TR_X1=18,TR_Y0=16,TR_Y1=32;   // open area for spawning templates
 let tpIdx=0;
@@ -1466,6 +1466,83 @@ function eaDraw(pass){const e=K.ea;if(!e||!(isVis(K.x,K.y)||P===K||P===e.s))retu
       if(bt>(K._bt||0)){for(let i=0;i<10;i++)fxAdd(mx+cam.x,my+cam.y,(Math.random()-.5)*90,-20-Math.random()*50,.4+Math.random()*.3,['#f0be4e','#4cbf3a','#d83a2a','#6b3a1a'][i%4],2);}K._bt=bt;}
   }
   if(p<.9||pass===(dir===3?0:1))armPair(sx,sy,p<.1?sx+(PX-sx)*reach:ox,p<.1?sy+(PY-sy)*reach:oy+6,1,pass);}
+/* ---- RED KNIGHT: EXECUTION.  Same trigger as Lil Jimbob's meal: picking up someone who is already on their death hook (2 hooks) skips the hook.
+   He lifts them, stabs them twice with his flame blade, throws them 2 tiles forward, flicks a little match onto them and watches
+   while they burn down to a charred skeleton. ---- */
+const EX_STAB1=.85,EX_STAB2=1.3,EX_THROW0=1.6,EX_LAND=2.3,EX_MATCH0=2.45,EX_FLICK=2.95,EX_IGN=3.3,EX_SKEL=5.1,EX_END=7.8;
+const corpses=[];   // burnt skeletons left behind
+function exStart(s){snapVault(s);freeTrap(s);s.gun=null;s.hookNear=0;s.healing=null;s.working=null;s.ptSelf=false;s.vOff=0;s.state='eaten';
+  const dx=s.x-K.x,dy=s.y-K.y,l=Math.hypot(dx,dy);if(l>4){K.fx=dx/l;K.fy=dy/l;}
+  K.dir=Math.abs(K.fx)>Math.abs(K.fy)?(K.fx>0?2:1):(K.fy>0?0:3);
+  const fx=K.dir===2?1:K.dir===1?-1:0,fy=K.dir===0?1:K.dir===3?-1:0;K.fx=fx;K.fy=fy;   // square up to the survivor: the throw goes straight ahead
+  let d=0;for(let q=4;q<=96;q+=4){if(hitT(K.x+fx*q,K.y+fy*q,12))break;d=q;}                  // 2 tiles forward, stopping short of a wall
+  K.ex={s,t:0,px:s.x,py:s.y,lx:K.x+fx*d,ly:K.y+fy*d,fx,fy};K.moved=false;K.carry=null;
+  tone(240,.14,'sawtooth',.12,520);say('Red Knight is executing '+s.name+'!',4);}
+function exDrop(){const e=K.ex;if(!e)return;const s=e.s;
+  if(s&&s.state==='eaten'){s.state='down';s.hp=0;s.healP=0;s.recov=0;s.helpP=0;s.x=e.t>=EX_LAND?e.lx:e.px;s.y=e.t>=EX_LAND?e.ly:e.py;}K.ex=null;}   // stunned mid-execution: he drops them
+function exTick(dt){const e=K.ex,s=e.s;e.t+=dt;K.moved=false;
+  if(!s||s.state!=='eaten'){K.ex=null;return;}
+  if(e.t>=EX_STAB1&&!e.a1){e.a1=1;tone(200,.14,'sawtooth',.2,90);}
+  if(e.t>=EX_STAB2&&!e.a2){e.a2=1;tone(190,.16,'sawtooth',.2,80);}
+  if(e.t>=EX_LAND&&!e.ld){e.ld=1;s.x=e.lx;s.y=e.ly;tone(90,.22,'square',.2,40);}
+  if(e.t>=EX_IGN&&!e.ig){e.ig=1;tone(520,.6,'sawtooth',.13,150);}
+  if(e.t>=EX_END){K.ex=null;corpses.push({x:e.lx,y:e.ly});killSurv(s);say('Red Knight burned '+s.name+' to bones!',4);K.cd=1;}}
+// charred skeleton lying on its back, head to the left (drawn once, 24x14 pixels at 2px each)
+let skelCv=null;
+function skelSprite(){if(skelCv)return skelCv;const c=document.createElement('canvas');c.width=48;c.height=30;const g=c.getContext('2d');
+  const R=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x*2,y*2,w*2,h*2);},O='#0b0808',B='#52483e',H='#8a7c6c',D='#1a1412';
+  R(O,1,3,6,6);R(B,2,3,4,5);R(H,2,3,2,1);R(D,2,5,1,1);R(D,5,5,1,1);R(D,3,6,2,1);R(H,3,7,1,1);R(H,5,7,1,1);R(O,2,8,4,1);   // skull, eye sockets, nose, teeth
+  R(O,7,6,11,2);R(B,7,6,11,1);R(H,8,6,1,1);R(H,11,6,1,1);R(H,14,6,1,1);R(H,17,6,1,1);                                 // spine
+  for(const x of[9,11,13,15]){R(O,x-1,2,3,4);R(B,x,2,1,4);R(O,x-1,8,3,4);R(B,x,8,1,4);R(H,x,2,1,1);R(H,x,8,1,1);}      // ribs
+  R(O,17,4,4,7);R(B,18,5,2,5);R(D,18,7,1,1);R(D,19,7,1,1);                                                           // pelvis
+  R(O,20,3,4,3);R(B,20,4,4,1);R(H,23,3,1,2);R(O,20,9,4,3);R(B,20,10,4,1);R(H,23,9,1,2);                              // thigh bones
+  R(O,7,0,9,2);R(B,8,0,8,1);R(H,15,0,1,1);R(O,7,12,9,2);R(B,8,13,8,1);R(H,15,12,1,1);                                // arm bones
+  return skelCv=c;}
+function drawSkeleton(x,y,al,embers){ctx.save();ctx.globalAlpha=al;ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+6,30,10,0,0,7);ctx.fill();                            // soot under it
+  ctx.drawImage(skelSprite(),Math.round(x-30),Math.round(y-18),60,36);
+  if(embers){const n=3;for(let i=0;i<n;i++){const k=Math.floor(pulse*3+i*7)%9;ctx.fillStyle=(k%3===0)?'#ff7a2a':'#c8401a';ctx.globalAlpha=al*(.4+.4*Math.sin(pulse*6+i*2));ctx.fillRect(Math.round(x-18+((i*13+k*5)%36)),Math.round(y-8+((i*7+k*3)%14)),2,2);}}
+  ctx.restore();}
+function drawCorpses(){corpses.forEach(c=>{if(isVis(c.x,c.y)||P&&P.state!=='ok'&&P.state!=='down'&&P.state!=='carried'&&P.state!=='hooked'&&P!==K)drawSkeleton(c.x-cam.x,c.y-cam.y,1,false);});}
+function drawMatchSprite(x,y,rot,lit){ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(rot);ctx.fillStyle='#0b0808';ctx.fillRect(-6,-2,11,4);ctx.fillStyle='#d8b060';ctx.fillRect(-5,-1,8,2);ctx.fillStyle='#b8402a';ctx.fillRect(2,-2,3,4);ctx.fillStyle='#ff7a3a';ctx.fillRect(3,-1,2,2);ctx.restore();
+  if(lit)fxFlame(ctx,x+Math.cos(rot)*7,y+Math.sin(rot)*7,0,2,pulse,3,1);}
+function knExDraw(pass){const e=K.ex;if(!e||!(isVis(K.x,K.y)||P===K||P===e.s))return;const s=e.s,t=e.t,dir=K.dir,fx=e.fx,fy=e.fy;
+  if(pass!==(dir===3?0:1))return;                      // facing away: what he holds sits behind his sprite
+  const cl=q=>Math.max(0,Math.min(1,q)),ease=q=>1-Math.pow(1-cl(q),3);
+  const kx=K.x-cam.x,ky=K.y-cam.y-8,hx=kx+fx*16,hy=ky-16+fy*10;       // where he holds them up
+  const PX=e.px-cam.x,PY=e.py-cam.y,lx=e.lx-cam.x,ly=e.ly-cam.y;
+  const body=(ox,oy,rot,al)=>{ctx.save();ctx.globalAlpha=al;ctx.translate(ox,oy);ctx.rotate(rot);ctx.translate(-ox,-oy);
+    drawChar(Object.assign({},s,{x:ox+cam.x,y:oy+cam.y+4,dir:0,moved:false,vOff:0,state:'ok'}),1.1);ctx.restore();};
+  const bump=c=>{const u=(t-c)/.2;return u<0||u>1?0:Math.sin(u*Math.PI);};
+  if(t<EX_THROW0){                                                    // lift, then two stabs
+    const q=ease(t/.6),ox=PX+(hx-PX)*q,oy=PY+(hy-PY)*q-Math.sin(Math.min(1,t/.6)*Math.PI)*10,st=Math.max(bump(EX_STAB1),bump(EX_STAB2));
+    const jit=t>=.6?Math.sin(pulse*34)*(.04+st*.12):Math.sin(pulse*18)*.1;
+    body(ox+(t>=.6?Math.sin(pulse*40)*st*2:0),oy,(Math.PI/2)*(1-q)+jit,1);
+    if(st>.55){ctx.fillStyle='rgba(255,60,40,'+(.35*st)+')';ctx.beginPath();ctx.arc(ox,oy,20,0,7);ctx.fill();}
+    drawArm(kx-8,ky-2,ox-4,oy+3);drawArm(kx+8,ky-2,ox+4,oy+3);
+    if(t>=.5){const a=Math.atan2(fy,fx),ap=ease((t-.5)/.12),L=(6+22*st)*ap;                 // the flame blade
+      ctx.save();ctx.translate(kx+fx*(10+L)*(dir===3?1:1),ky-6+fy*(8+L)*.6);ctx.rotate(a);ctx.scale(1.1,1.1);fxKnifeShape(ctx,pulse);ctx.restore();
+      if(st>.7&&Math.random()<.6){fxAdd(K.x+fx*22,K.y-16+fy*14,(Math.random()-.5)*90+fx*40,-20-Math.random()*60,.35+Math.random()*.3,['#ff5a2a','#ffb03a','#fff0a0','#c8200a'][Math.floor(Math.random()*4)],2);}}
+  }else if(t<EX_LAND){                                                // thrown 2 tiles ahead
+    const q=cl((t-EX_THROW0)/(EX_LAND-EX_THROW0)),e1=ease(q),ox=hx+(lx-hx)*e1,oy=hy+(ly-hy)*e1-Math.sin(q*Math.PI)*34;
+    body(ox,oy,q*(Math.PI/2+Math.PI*3),1);
+    if(q<.25){drawArm(kx-8,ky-2,hx-4+(fx*10)*q*4,hy+3);drawArm(kx+8,ky-2,hx+4+(fx*10)*q*4,hy+3);}
+  }else{                                                              // on the ground: match, fire, skeleton
+    const lit=t>=EX_IGN,b=lit?cl((t-EX_IGN)/(EX_END-EX_IGN)):0;
+    const wig=lit&&t<EX_SKEL?Math.sin(pulse*26)*.08:(t<EX_IGN?Math.sin(pulse*5)*.03:0);
+    const bodyAl=lit?1-cl((t-EX_IGN-.7)/1.6):1,skAl=lit?cl((t-EX_IGN-1.0)/1.6):0;
+    if(bodyAl>0){body(lx+(lit&&t<EX_SKEL?Math.sin(pulse*37)*1.5:0),ly,Math.PI/2+wig,bodyAl);
+      if(lit){ctx.fillStyle='rgba(12,8,6,'+(.8*cl((t-EX_IGN)/1.4)*bodyAl)+')';ctx.beginPath();ctx.ellipse(lx,ly+2,24,14,0,0,7);ctx.fill();}}
+    if(skAl>0)drawSkeleton(lx,ly,skAl,t>EX_SKEL);
+    // the match: pulled out, struck, flicked at him
+    if(t>=EX_MATCH0&&t<EX_FLICK){const m=ease((t-EX_MATCH0)/.2);drawMatchSprite(kx+fx*14,ky-6+fy*8-(1-m)*6,-Math.PI/2+fx*.5,t>=EX_MATCH0+.25);}
+    else if(t>=EX_FLICK&&t<EX_IGN){const q=cl((t-EX_FLICK)/(EX_IGN-EX_FLICK)),mx=kx+fx*14+(lx-(kx+fx*14))*q,my=ky-6+fy*8+(ly-(ky-6+fy*8))*q-Math.sin(q*Math.PI)*16;drawMatchSprite(mx,my,q*12,true);}
+    if(lit){const fireAl=t<EX_SKEL+.8?1:cl(1-(t-(EX_SKEL+.8))/1.6),sz=t<EX_SKEL+.8?1:.45+.55*fireAl;
+      if(fireAl>0){ctx.save();ctx.globalCompositeOperation='lighter';const gr=ctx.createRadialGradient(lx,ly-4,4,lx,ly-4,58);gr.addColorStop(0,'rgba(255,130,40,'+(.5*fireAl)+')');gr.addColorStop(1,'rgba(255,70,20,0)');ctx.fillStyle=gr;ctx.fillRect(lx-60,ly-64,120,120);ctx.restore();
+        for(let i=-2;i<=2;i++)fxFlame(ctx,lx+i*9,ly+6+Math.abs(i)*1.5,2,Math.round((8-Math.abs(i))*sz),pulse,i*3+4,fireAl);
+        fxFlame(ctx,lx,ly-6,2,Math.round(7*sz),pulse,9,fireAl);}
+      if(Math.random()<(t<EX_SKEL+1.5?.9:.25)){const sm=t>EX_SKEL;fxAdd(e.lx+(Math.random()-.5)*34,e.ly+(Math.random()-.3)*12,(Math.random()-.5)*30,-40-Math.random()*50,.5+Math.random()*.5,sm?'#4a4640':['#ff7a2a','#ffd23a','#c8200a'][Math.floor(Math.random()*3)],sm?3:2);}}
+  }}
 /* ---- RED KNIGHT: SLICE A PALLET.  Breaking a dropped pallet: he faces it, cuts it twice with his sword (an X), and the four pieces fall apart. ---- */
 const KN_CUT1=.27,KN_CUT2=.59;   // fractions of the break time at which each cut lands
 function knSliceTick(k,b){const fx=(b.tx+.5)*T-k.x,fy=(b.ty+.5)*T-k.y,l=Math.hypot(fx,fy)||1;k.fx=fx/l;k.fy=fy/l;k.dir=Math.abs(fx)>Math.abs(fy)?(fx>0?2:1):(fy>0?0:3);
@@ -1521,6 +1598,7 @@ function armPair(sx,sy,tx,ty,e,pass){   // two plain black arms from the shoulde
   ctx.restore();}
 function lungeLen(atk){return LUNGE_REACH*(atk>.1?(1-Math.pow(1-Math.min(1,(.32-atk)/.22),3)):Math.max(0,atk/.1));}   // shoots out during the swing, snaps back after
 function drawGrabArms(pass){
+  if(state==='play'&&K&&K.kc===1&&K.ex){knExDraw(pass);return;}
   if(state!=='play'||!K||K.kc!==2)return;if(K.ea){eaDraw(pass);return;}if(K.dr){drDraw(pass);return;}if(K.brk){eatDraw(pass);return;}const sx=K.x-cam.x,sy=K.y-cam.y-8+(K.vOff||0),g=K.gb;
   if(!g){if(K.atk>0&&!ridden()&&(isVis(K.x,K.y)||P===K)){const L=lungeLen(K.atk);if(L>2)armPair(sx,sy,sx+(K.fx||0)*L,sy+(K.fy||0)*L,1,pass);}return;}
   const s=g.s;if(!s||!(isVis(K.x,K.y)||isVis(s.x,s.y)||P===K))return;
@@ -1535,7 +1613,7 @@ function kInsideHit(){let best=null,bd=1e9;SURV.forEach(s=>{if(s.state!=='ok')re
 function kResolve(){let best=null,bd=1e9;SURV.forEach(s=>{if(s.state!=='ok')return;const d=dist(K,s);if(d>68)return;
   const dot=((s.x-K.x)*K.fx+(s.y-K.y)*K.fy)/(d||1);if(d>K_BODY&&dot<.25)return;if(d<bd){bd=d;best=s;}});if(best)kStrike(best);}
 function snapVault(s){if(s.vault){s.x=s.vault.ex;s.y=s.vault.ey;s.vault=null;s.vOff=0;}}
-function kPickup(s){if(K.kc===2&&s.hooks>=2){eaStart(s);return;}snapVault(s);s.ptSelf=false;K.carry=s;s.state='carried';freeTrap(s);say('Carrying '+s.name);}
+function kPickup(s){if(K.kc===2&&s.hooks>=2){eaStart(s);return;}if(K.kc===1&&s.hooks>=2){exStart(s);return;}snapVault(s);s.ptSelf=false;K.carry=s;s.state='carried';freeTrap(s);say('Carrying '+s.name);}
 function kHook(hk){const s=K.carry;K.carry=null;s.hooks++;s.state='hooked';s.hookObj=hk;hk.occ=s;s.x=hk.x;s.y=hk.y+10;
   tone(120,.5,'sawtooth',.25,40);awardBP(K,'SAC',500,'Hooked '+s.name);if(s.hooks>=3){killSurv(s);return;}s.hookT=s.hooks===1?80:40;say(s.name+' was hooked ('+s.hooks+'/3)',5);}
 function kPlaceTrap(){if(K.kc===1||K.traps<=0||K.carry||K.vault)return;const tx=Math.floor(K.x/T),ty=Math.floor(K.y/T);
@@ -1739,8 +1817,9 @@ function updSurv(s,dt){
 }
 function updKiller(dt){
   const k=K;k.moved=false;if(k.cd>0)k.cd-=dt;fkTick(dt);rideTick(dt);
-  if(k.stun>0){if(k.gb)gbEnd(false);k.dr=null;k.sb=null;k.stun-=dt;return;}
+  if(k.stun>0){if(k.gb)gbEnd(false);if(k.ex)exDrop();k.dr=null;k.sb=null;k.stun-=dt;return;}
   if(k.ea){eaTick(dt);return;}
+  if(k.ex){exTick(dt);return;}
   if(k.gb){gbTick(dt);return;}
   if(k.dr){drTick(dt);return;}
   if(k.sb){sbTick(dt);return;}
@@ -2237,7 +2316,7 @@ function drawHUD(v){
   SURV.forEach((s,i)=>{const x=VW-214,y=8+i*50;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x,y,206,46);
     if(s.state==='dead')skull(x+4,y+4,38);else portrait(sprRow(s),x+4,y+4,38);
     ctx.textAlign='left';ctx.fillStyle=s.state==='dead'?'#777':uiCol(s);{const nt=s.name+(s===P&&playerRole==='surv'?' (YOU)':(!s.bot?' (PLAYER)':''));let fs=15;ctx.font='bold 15px monospace';while(fs>9&&ctx.measureText(nt).width>152){fs--;ctx.font='bold '+fs+'px monospace';}ctx.fillText(nt,x+48,y+17);}
-    ctx.font='12px monospace';ctx.fillStyle=(s.fire>0&&s.state==='ok')?'#ff9a3a':'#bbb';const st=s.state==='dead'?'DEAD':s.state==='escaped'?'ESCAPED':s.state==='hooked'?'HOOKED '+s.hooks+'/3':s.state==='down'?(playerRole==='killer'&&s.ptSelf?'INJURED':'DOWNED'):s.state==='carried'?'CARRIED':s.state==='eaten'?'BEING EATEN':s.trap?'TRAPPED':(s.fire>0?'ON FIRE PLEASE HELP':(s.hp<2?'INJURED':'HEALTHY'));
+    ctx.font='12px monospace';ctx.fillStyle=(s.fire>0&&s.state==='ok')?'#ff9a3a':'#bbb';const st=s.state==='dead'?'DEAD':s.state==='escaped'?'ESCAPED':s.state==='hooked'?'HOOKED '+s.hooks+'/3':s.state==='down'?(playerRole==='killer'&&s.ptSelf?'INJURED':'DOWNED'):s.state==='carried'?'CARRIED':s.state==='eaten'?(K.kc===1?'BEING EXECUTED':'BEING EATEN'):s.trap?'TRAPPED':(s.fire>0?'ON FIRE PLEASE HELP':(s.hp<2?'INJURED':'HEALTHY'));
     if(s.state!=='hooked')ctx.fillText(st,x+48,y+33);
     if(s.state==='hooked'){ctx.fillStyle='#000';ctx.fillRect(x+48,y+25,150,10);ctx.fillStyle='#d11';ctx.fillRect(x+48,y+25,150*Math.max(0,s.hookT/80),10);ctx.fillStyle='#fff8';ctx.fillRect(x+48+75,y+24,2,12);}
   });
@@ -2359,7 +2438,7 @@ function draw(){
   // traps
   traps.forEach(t=>{if(!t.on)return;const sx=t.x-cam.x,sy=t.y-cam.y;if(sx<-30||sx>VW+30||sy<-30||sy>VH+30)return;
     const show=(v===K)||(isVis(t.x,t.y)&&(!t.armed||Math.hypot(v.x-t.x,v.y-t.y)<170));if(show)drawTrapIcon(sx,sy,t.armed);});
-  drawRamps();drawCraters();
+  drawRamps();drawCraters();drawCorpses();
   const ents=[...SURV.map(s=>({y:s.y,f:()=>{drawSurv(s);drawBurn(s);}})),{y:K.y,f:drawKiller}].sort((a,b)=>a.y-b.y);ents.forEach(o=>o.f());drawGrabArms(1);drawPellets();drawFx();
   drawFog(v);drawRedLight(v);drawMini(v);drawHUD(v);drawFkHud();fkRefresh();drawBPFeed();drawHealHud(v);drawDownHud(v);drawPerkRow(v);perkRefresh();
   if(state==='end'&&endInfo){ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(0,0,VW,VH);ctx.textAlign='center';ctx.fillStyle=endInfo.col;ctx.font='bold 56px monospace';ctx.fillText(endInfo.title,VW/2,VH/2-60);
