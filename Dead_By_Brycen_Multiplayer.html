@@ -362,6 +362,9 @@ function assign(){const n=NET.players.length+1;if(NET.kp!=='bot'&&NET.kp>=n)NET.
 const pName=i=>{const nm=i===0?myName():(NET.players[i-1]&&NET.players[i-1].nm);return nm||(i===0?'HOST':'PLAYER '+(i+1));};
 function viewList(v){const sl=assign(),ef=effSkins(),vs=sl[v],L=[];sl.forEach((sk,i)=>{if(sk<0&&vs>=0)return;L.push({n:pName(i),s:sk,k:ef[i],ks:sk<0?(i===0?myKs():((NET.players[i-1]&&NET.players[i-1].ks)?1:0)):0,me:i===v});});return L;}   // ks = the killer's alternate skin (Inferno / Fancy)
 function killerOpts(){const n=NET.players.length+1,o=[];if(n<=4)o.push('bot');for(let i=0;i<n;i++)o.push(i);return o;}
+function botOpts(){const o=[-1];KCH.forEach((_,i)=>{if(!kcLocked(i))o.push(i);});return o;}
+function botLabel(){const b=NET.bk;return b>=0&&!kcLocked(b)?KCH[b].n:'RANDOM';}
+function cycleBot(d){const o=botOpts();let i=o.indexOf(NET.bk);if(i<0)i=0;NET.bk=o[(i+d+o.length)%o.length];}
 function killerLabel(){return NET.kp==='bot'?'BOT':NET.kp===0?pName(0)+' (YOU)':pName(NET.kp);}
 function cycleKiller(d){const o=killerOpts();let i=o.indexOf(NET.kp);if(i<0)i=0;NET.kp=o[(i+d+o.length)%o.length];lobbyUpdate();}
 function lobbyUpdate(){const sl=assign();NET.players.forEach((p,j)=>netSend(p.conn,{t:'lobby',you:sl[j+1],list:viewList(j+1)}));}
@@ -371,7 +374,7 @@ function netLeave(){const p=NET.peer;NET.mode='off';
   if(p){try{p.destroy();}catch(e){}}NET.peer=null;NET.code='';NET.status='';NET.info=null;}
 
 /* ---- host ---- */
-function hostBegin(){NET.kp='bot';NET.status='Creating room...';menuPage='lobbyH';
+function hostBegin(){NET.kp='bot';NET.bk=-1;NET.status='Creating room...';menuPage='lobbyH';
   loadPeerJS(()=>{if(menuPage==='lobbyH')mkRoom(0);},()=>{NET.status='';menuPage='mp';toast='Could not load networking (are you online?)';toastT=4;});}
 function mkRoom(tries){
   let peer;try{peer=new Peer('dbb-'+randCode());}catch(e){menuPage='mp';toast='Networking unavailable';toastT=4;return;}
@@ -407,7 +410,7 @@ function hostStart(){
   const sl=assign(),hostSlot=sl[0],sp=shuffle(SURV_AT),seed=(Math.random()*2147483647)|0,hs=[false,false,false,false];let hk=false;
   sl.forEach(k=>{if(k<0)hk=true;else hs[k]=true;});
   const nm=[null,null,null,null];if(hostSlot>=0&&myName())nm[hostSlot]=myName();NET.players.forEach((p,j)=>{const k=sl[j+1];if(k>=0&&p.nm)nm[k]=p.nm;});const pk=[null,null,null,null];if(hostSlot>=0)pk[hostSlot]=localLoad();NET.players.forEach((p,j)=>{const k=sl[j+1];if(k>=0)pk[k]=p.pk||null;});
-  const ef=effSkins(),sk=[0,0,0,0];let ksk=hk?myKc():randKc();sl.forEach((k,i)=>{if(k>=0)sk[k]=ef[i];else ksk=ef[i];});randBotSkins(sk,hs);
+  const ef=effSkins(),sk=[0,0,0,0];let ksk=hk?myKc():(NET.bk>=0&&!kcLocked(NET.bk)?NET.bk:randKc());sl.forEach((k,i)=>{if(k>=0)sk[k]=ef[i];else ksk=ef[i];});randBotSkins(sk,hs);
   const pt=[0,0,0,0];if(hostSlot>=0)pt[hostSlot]=localPet();NET.players.forEach((p,j)=>{const k=sl[j+1];if(k>=0)pt[k]=Math.min(PET_MAX,p.pt|0);});
   let kpk=[];if(hostSlot<0)kpk=localKPerk();else NET.players.forEach((p,j)=>{if(sl[j+1]<0)kpk=p.kp||[];});
   let kks=0;if(hostSlot<0)kks=myKs();else NET.players.forEach((p,j)=>{if(sl[j+1]<0)kks=p.ks||0;});
@@ -620,7 +623,7 @@ function drawForestLobby(){
   drawCampfire(VW/2,448,t);LB.forEach(f=>f());
   // header
   ctx.textAlign='center';ctx.fillStyle='#000';ctx.font='bold 40px monospace';ctx.fillText('LOBBY',VW/2+2,46);ctx.fillStyle='#ff5a2a';ctx.fillText('LOBBY',VW/2,44);
-  if(menuPage==='lobbyH'){ctx.fillStyle='#ccc';ctx.font='bold 15px monospace';ctx.fillText('KILLER: '+killerLabel(),VW/2,88);ctx.fillStyle='#8a8fa8';ctx.font='12px monospace';ctx.fillText('Pick who plays the killer, or a bot. Survivors can\'t see the killer.',VW/2,122);
+  if(menuPage==='lobbyH'){ctx.fillStyle='#ccc';ctx.font='bold 15px monospace';ctx.fillText('KILLER: '+killerLabel(),VW/2,88);if(NET.kp==='bot'){ctx.fillStyle='#ffd23a';ctx.fillText('BOT PLAYS: '+botLabel(),VW/2,158);ctx.fillStyle='#ccc';}ctx.fillStyle='#8a8fa8';ctx.font='12px monospace';ctx.fillText('Pick who plays the killer, or a bot. Survivors can\'t see the killer.',VW/2,122);
     ctx.fillText('Players '+(NET.players.length+1)+'/5',VW/2,138);}
   else{ctx.font='bold 15px monospace';if(NET.info){const kl=NET.info.you<0;ctx.fillStyle=kl?'#ff4a3a':'#ffd23a';ctx.fillText(kl?'YOU ARE THE KILLER':'YOU ARE A SURVIVOR',VW/2,88);}else{ctx.fillStyle='#aaa';ctx.fillText('Joining...',VW/2,88);}
     ctx.fillStyle='#8a8fa8';ctx.font='12px monospace';ctx.fillText('Waiting for the host to start',VW/2,110);}
@@ -1079,6 +1082,7 @@ function menuButtons(){
   if(menuPage==='lobbyH')return[
     {x:VW/2-190,y:60,w:44,h:44,t:'<',on:true,fn:()=>cycleKiller(-1)},
     {x:VW/2+146,y:60,w:44,h:44,t:'>',on:true,fn:()=>cycleKiller(1)},
+    ...(NET.kp==='bot'?[{x:VW/2-190,y:134,w:44,h:36,t:'<',on:true,fn:()=>cycleBot(-1)},{x:VW/2+146,y:134,w:44,h:36,t:'>',on:true,fn:()=>cycleBot(1)}]:[]),
     {x:20,y:VH-118,w:40,h:38,t:'<',on:true,fn:()=>cycleMine(-1)},
     {x:210,y:VH-118,w:40,h:38,t:'>',on:true,fn:()=>cycleMine(1)},
     ...(lobbyKiller()&&myKc()===1?[{x:262,y:VH-122,w:190,h:36,t:!hasInf()?'INFERNO LOCKED':myKs()?'INFERNO':'STANDARD',on:hasInf(),fn:cycleKs}]:lobbyKiller()&&myKc()===2?[{x:262,y:VH-122,w:190,h:36,t:!hasFancy()?'FANCY LOCKED':myKs()?'FANCY':'STANDARD',on:hasFancy(),fn:cycleKs}]:[]),
