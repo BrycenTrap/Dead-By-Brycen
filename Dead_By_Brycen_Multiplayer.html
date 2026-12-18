@@ -4940,7 +4940,7 @@ function frStart(){if(FR.peer||FR.dead)return;
     peer.on('disconnected',()=>{try{peer.reconnect();}catch(e){}});
     peer.on('error',e=>{if(e.type==='unavailable-id'){FR.st='Your friend code is already online in another tab';FR.dead=true;FR.peer=null;try{peer.destroy();}catch(_){}frRender();}});},
     ()=>{FR.st='Could not reach the friend network (are you online?)';frRender();});}
-function frConn(c){c.on('data',d=>{if(!d||d.t!=='hi')return;const code=String(d.code||'').toUpperCase();if(!frOk(code)||code===frCode())return;frData();
+function frConn(c){c.on('data',d=>{if(d&&d.t==='inv'){frGotInvite(d);setTimeout(()=>{try{c.close();}catch(e){}},300);return;}if(!d||d.t!=='hi')return;const code=String(d.code||'').toUpperCase();if(!frOk(code)||code===frCode())return;frData();
     const nm=cleanName(d.name),f=SAVE.friends.find(x=>x.code===code);
     if(f){if(nm&&f.name!==nm){f.name=nm;saveStore();}}
     else if(!SAVE.fign.includes(code)&&!SAVE.freq.some(x=>x.code===code)&&SAVE.freq.length<20){SAVE.freq.push({code,name:nm});saveStore();toast='Friend request from '+(nm||frFmt(code));toastT=4;}
@@ -4968,7 +4968,7 @@ function frRender(){const pn=FR.panel;if(!pn||pn.style.display==='none')return;f
   if(!L.length)h+='<div class="frm">No friends yet. Share your code or add theirs!</div>';
   L.forEach(f=>{const r=frRt(f.code),st=!r.on?'OFFLINE':r.pend?'WAITING FOR THEM TO ACCEPT':r.room?'IN A LOBBY':'ONLINE';
     h+='<div class="frrow"><span class="frd'+(r.on?' on':'')+'"></span><span class="frn">'+frEsc(f.name||'FRIEND '+f.code.slice(0,4))+'<i>'+frFmt(f.code)+' - '+st+'</i></span>'
-      +(r.on&&r.room?'<button data-a="join" data-c="'+f.code+'">JOIN</button>':'')+'<button data-a="rm" data-c="'+f.code+'">'+(FR.rm===f.code?'SURE?':'X')+'</button></div>';});
+      +(r.on&&r.room?'<button data-a="join" data-c="'+f.code+'">JOIN</button>':'')+(r.on&&!r.pend&&frRoom()&&r.room!==frRoom()?'<button data-a="inv" data-c="'+f.code+'">'+(FR.inv&&FR.inv[f.code]>Date.now()-6000?'SENT':'INVITE')+'</button>':'')+'<button data-a="rm" data-c="'+f.code+'">'+(FR.rm===f.code?'SURE?':'X')+'</button></div>';});
   document.getElementById('frlist').innerHTML=h;}
 function frOpen(v){if(!FR.panel)frInit();FR.panel.style.display=v?'flex':'none';if(v){const un=document.getElementById('frname');if(un)un.value=myName();FR.msg='';FR.rm='';FR.last=0;frStart();frRender();}}
 function frAct(e){const b=e.target.closest&&e.target.closest('button');if(!b)return;const a=b.dataset.a,c=b.dataset.c;frData();
@@ -4978,7 +4978,24 @@ function frAct(e){const b=e.target.closest&&e.target.closest('button');if(!b)ret
   else if(a==='acc'){const q=SAVE.freq.find(x=>x.code===c);if(q){SAVE.freq=SAVE.freq.filter(x=>x.code!==c);if(!SAVE.friends.some(x=>x.code===c))SAVE.friends.push({code:c,name:q.name||''});saveStore();frRender();frPing(SAVE.friends.find(x=>x.code===c));}}
   else if(a==='dec'){SAVE.freq=SAVE.freq.filter(x=>x.code!==c);if(!SAVE.fign.includes(c))SAVE.fign.push(c);saveStore();frRender();}
   else if(a==='rm'){if(FR.rm===c){SAVE.friends=SAVE.friends.filter(x=>x.code!==c);delete FR.rt[c];FR.rm='';saveStore();}else FR.rm=c;frRender();}
+  else if(a==='inv')frInvite(c);
   else if(a==='join'){const r=frRt(c);if(!r.room)return;frOpen(false);initAudio();openJoin(false);mpcode.value=r.room;mpname.value=myName();joinGame(r.room);}}
+function frInvite(c){frData();const f=SAVE.friends.find(x=>x.code===c),room=frRoom();if(!f||!room||!FR.peer||!FR.peer.open){FR.msg=room?'Not connected to the friend network':'Host or join a lobby first';frRender();return;}
+  FR.inv=FR.inv||{};if(FR.inv[c]>Date.now()-6000)return;FR.inv[c]=Date.now();let cn;try{cn=FR.peer.connect('dbbf-'+c,{reliable:true});}catch(e){FR.msg='Could not send the invite';frRender();return;}
+  const bail=setTimeout(()=>{try{cn.close();}catch(e){}},6000);
+  cn.on('open',()=>{try{cn.send({t:'inv',code:frCode(),name:myName(),room});}catch(e){}setTimeout(()=>{try{cn.close();}catch(e){}clearTimeout(bail);},700);});
+  FR.msg='Invite sent to '+(f.name||frFmt(c));frRender();setTimeout(frRender,6100);}
+function frGotInvite(d){frData();const code=String(d.code||'').toUpperCase();if(!frOk(code)||code===frCode())return;const f=SAVE.friends.find(x=>x.code===code);if(!f)return;   // only friends can invite you
+  const room=String(d.room||'').toUpperCase();if(!/^[A-Z0-9]{4,6}$/.test(room))return;const nm=cleanName(d.name)||f.name||('FRIEND '+code.slice(0,4));
+  FR.invs=(FR.invs||[]).filter(x=>x.code!==code);FR.invs.push({code,name:nm,room,t:Date.now()});try{tone(660,.12,'square',.08,200,true);}catch(e){}frInvShow();}
+function frInvShow(){let el=document.getElementById('frinv');if(!el){el=document.createElement('div');el.id='frinv';el.style.cssText='position:fixed;top:56px;left:10px;z-index:99998;display:none;flex-direction:column;gap:6px;max-width:min(320px,92vw)';document.body.appendChild(el);
+    ['pointerdown','mousedown','touchstart','click','keyup','keydown'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation()));
+    el.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;const i=(FR.invs||[]).findIndex(x=>x.code===b.dataset.c);if(i<0)return;const v=FR.invs[i];FR.invs.splice(i,1);
+      if(b.dataset.a==='ijoin'){initAudio();if(NET.mode!=='off')netLeave();state='menu';frOpen(false);openJoin(false);mpcode.value=v.room;mpname.value=myName();joinGame(v.room);}frInvShow();});}
+  FR.invs=(FR.invs||[]).filter(x=>Date.now()-x.t<90000);
+  el.innerHTML=FR.invs.map(v=>'<div style="background:#1a0808;border:2px solid #ffd23a;color:#fff;font:bold 13px monospace;padding:8px 10px;display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">'+frEsc(v.name)+' invited you to their lobby</span><button data-a="ijoin" data-c="'+v.code+'" style="font:bold 12px monospace;color:#fff;background:#5a1a10;border:2px solid #c23;padding:6px 10px;cursor:pointer">JOIN</button><button data-a="idec" data-c="'+v.code+'" style="font:bold 12px monospace;color:#fff;background:#5a1a10;border:2px solid #c23;padding:6px 8px;cursor:pointer">X</button></div>').join('');
+  el.style.display=FR.invs.length&&state==='menu'?'flex':'none';}
+setInterval(()=>{try{if(FR.invs&&FR.invs.length||document.getElementById('frinv')&&document.getElementById('frinv').style.display!=='none')frInvShow();}catch(e){}},1000);
 function frInit(){try{frData();}catch(_){}const st=document.createElement('style');st.textContent=
   "#frb{display:none;position:fixed;top:10px;left:10px;z-index:99999;font:bold 13px monospace;color:#fff;background:#5a1a10;border:2px solid #c23;padding:8px 12px;touch-action:manipulation;cursor:pointer}"
   +"#frp{display:none;position:fixed;inset:0;z-index:21;background:rgba(0,0,0,.84);align-items:center;justify-content:center;touch-action:auto}"
