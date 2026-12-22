@@ -3640,7 +3640,7 @@ function bbGoHome(){const B=BBG;if(!B.wrap||B.app==='home')return;try{B.ifr.cont
 /* =================== BRYCIVILIZATION (a BRYCENBOY game) ===================
    An idle game: you just WATCH little Brycens build a civilization. They explore the dark forest around the camp, chop trees for wood, put up tents, lumber camps and watchtowers, and new Brycens wander in as there is room.
    The world is on the DS top screen, the buttons are on the bottom screen. It keeps running while the Brycenboy is put away (it does NOT catch up while the page is closed). */
-const CV_W=56,CV_H=56,CV_T=16,CV_KEY='bbcv1';
+const CV_W=140,CV_H=140,CV_T=16,CV_KEY='bbcv2';   // map is 2.5x the old 56x56 size; the save key was bumped so old (smaller) saved worlds are never loaded into the new map and everyone starts completely fresh
 const CV_B={tent:{n:'TENT',cost:60,w:2,h:2,t:12},camp:{n:'LUMBER CAMP',cost:100,w:2,h:2,t:20},tower:{n:'WATCHTOWER',cost:150,w:1,h:2,t:26},farm:{n:'FARM',cost:80,w:3,h:2,t:22},fire:{n:'CAMPFIRE',cost:0,w:1,h:1,t:0}};
 const CV_FARM_RIPE=40,CV_SAP_GROW=90;   // seconds for a farm's crops to ripen / a sapling to grow into a tree
 const CV_ZOOMS=[1,1.5,2,3];
@@ -3694,13 +3694,13 @@ function cvBuildSprites(){const r=cvRng(77),S={};
 function cvIdx(x,y){return y*CV_W+x;}
 function cvNew(){const seed=(Math.random()*1e9)|0,r=cvRng(seed),W=CV_W,H=CV_H,N=8,gr=[];for(let i=0;i<(N+1)*(N+1);i++)gr.push(r());
   const sm=t=>t*t*(3-2*t),noise=(x,y)=>{const fx=x/W*N,fy=y/H*N,ix=Math.min(N-1,fx|0),iy=Math.min(N-1,fy|0),tx=fx-ix,ty=fy-iy,a=gr[iy*(N+1)+ix],b=gr[iy*(N+1)+ix+1],c=gr[(iy+1)*(N+1)+ix],d=gr[(iy+1)*(N+1)+ix+1];return a+(b-a)*sm(tx)+(c-a)*sm(ty)+(a-b-c+d)*sm(tx)*sm(ty);};
-  const trees=new Uint8Array(W*H),cx=28,cy=28;
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot(x-cx,y-cy);let p=d<6?0:(d<9?.4:.8);if(noise(x,y)<.3&&d>8)p*=.35;if(x<2||y<2||x>W-3||y>H-3)p=1;
-    if(r()<p)trees[cvIdx(x,y)]=d>21?(r()<.55?3:2):(r()<.62?1:(r()<.82?2:3));}
-  CV={seed,trees,seen:new Uint8Array(W*H),sap:new Uint8Array(W*H),sapF:new Float32Array(W*H),rq:[],rqS:new Set(),pres:new Set(),food:0,occ:new Uint8Array(W*H),drop:new Uint8Array(W*H),bld:[],sites:[],people:[],res:new Set(),wood:130,simT:0,grow:0,autoT:0,auto:true,speed:1,cam:{x:28*16+8,y:28*16+8,z:1.5},ev:'',evT:0,vr:r};
-  CV.bld.push({type:'fire',x:28,y:28},{type:'tent',x:24,y:25},{type:'tent',x:31,y:25});cvTribesInit(true);CV.tab='build';cvOcc();
+  const trees=new Uint8Array(W*H),cx=CV_W/2,cy=CV_H/2;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot(x-cx,y-cy);let p=d<15?0:(d<23?.4:.8);if(noise(x,y)<.3&&d>20)p*=.35;if(x<2||y<2||x>W-3||y>H-3)p=1;
+    if(r()<p)trees[cvIdx(x,y)]=d>53?(r()<.55?3:2):(r()<.62?1:(r()<.82?2:3));}
+  CV={seed,trees,seen:new Uint8Array(W*H),sap:new Uint8Array(W*H),sapF:new Float32Array(W*H),rq:[],rqS:new Set(),pres:new Set(),food:0,occ:new Uint8Array(W*H),drop:new Uint8Array(W*H),bld:[],sites:[],people:[],res:new Set(),wood:130,simT:0,grow:0,autoT:0,auto:true,speed:1,cam:{x:cx*16+8,y:cy*16+8,z:1.5},ev:'',evT:0,vr:r};
+  CV.bld.push({type:'fire',x:cx,y:cy},{type:'tent',x:cx-4,y:cy-3},{type:'tent',x:cx+3,y:cy-3});cvTribesInit(true);CV.tab='build';cvOcc();
   for(let i=0;i<5;i++)cvSpawn(i);cvReveal();cvMsg('THE BRYCENS HAVE ARRIVED');}
-function cvSpawn(i){const p={x:(28+((i%3)-1)*1.5)*16+8,y:(30+(i>>1)*.6)*16+8,path:[],job:null,work:0,carry:0,dir:'f',fr:0,ft:0,cd:Math.random()*2,pref:i%3===0?'explore':'chop',id:i};CV.people.push(p);return p;}
+function cvSpawn(i){const cx=CV_W/2,cy=CV_H/2;const p={x:(cx+((i%3)-1)*1.5)*16+8,y:(cy+2+(i>>1)*.6)*16+8,path:[],job:null,work:0,carry:0,dir:'f',fr:0,ft:0,cd:Math.random()*2,pref:i%3===0?'explore':'chop',id:i};CV.people.push(p);return p;}
 function cvMsg(t){CV.ev=t;CV.evT=5;}
 function cvOcc(){const W=CV_W,o=CV.occ,dr=CV.drop;o.fill(0);dr.fill(0);const mark=(b,done)=>{const d=CV_B[b.type];for(let y=0;y<d.h;y++)for(let x=0;x<d.w;x++)o[cvIdx(b.x+x,b.y+y)]=1;};
   CV.bld.forEach(b=>mark(b));CV.sites.forEach(s=>mark(s));(CV.tr||[]).forEach(t=>t.bld.forEach(b=>mark(b)));
@@ -3751,10 +3751,10 @@ function cvPerson(p,dt){
   p.job=null;}
 function cvFinish(s){CV.sites.splice(CV.sites.indexOf(s),1);CV.bld.push({type:s.type,x:s.x,y:s.y,g:0});CV.people.forEach(p=>{if(p.job&&p.job.k==='build'&&p.job.s===s){p.job=null;p.cd=.3;}});cvOcc();cvReveal();cvMsg(CV_B[s.type].n+' BUILT');}
 function cvFree(x,y,w,h,needSeen){if(CV.tr&&CV.tr.some(t=>Math.abs(x-t.x)<=7&&Math.abs(y-t.y)<=7))return false;for(let j=-1;j<=h;j++)for(let i=-1;i<=w;i++){const tx=x+i,ty=y+j;if(tx<1||ty<1||tx>=CV_W-1||ty>=CV_H-1)return false;const k=cvIdx(tx,ty),inside=i>=0&&j>=0&&i<w&&j<h;if(inside){if(CV.trees[k]||CV.sap[k]||CV.occ[k]||(needSeen&&!CV.seen[k]))return false;}else if(CV.occ[k])return false;}return true;}
-function cvPlace(type){const d=CV_B[type];if(!CV||CV.wood<d.cost)return false;let best=null,bs=-1e9;const cx=28,cy=28;
+function cvPlace(type){const d=CV_B[type];if(!CV||CV.wood<d.cost)return false;let best=null,bs=-1e9;const cx=CV_W/2,cy=CV_H/2;
   for(let y=3;y<CV_H-3;y++)for(let x=3;x<CV_W-3;x++){if(!cvFree(x,y,d.w,d.h,true))continue;const dist=Math.hypot(x-cx,y-cy);let sc;
     if(type==='tent')sc=-Math.abs(dist-5)+Math.random()*.6;else if(type==='camp'){let tr=0;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){const tx=x+i,ty=y+j;if(tx>=0&&ty>=0&&tx<CV_W&&ty<CV_H&&CV.trees[cvIdx(tx,ty)])tr++;}sc=tr*.35-Math.abs(dist-8)*.5+Math.random();}
-    else if(type==='farm')sc=-Math.abs(dist-8)+Math.random()*.8;else sc=dist+Math.random()*2;if(dist>26)continue;if(sc>bs){bs=sc;best={x,y};}}
+    else if(type==='farm')sc=-Math.abs(dist-8)+Math.random()*.8;else sc=dist+Math.random()*2;if(dist>65)continue;if(sc>bs){bs=sc;best={x,y};}}
   if(!best){cvMsg('NO ROOM TO BUILD YET');return false;}
   CV.wood-=d.cost;CV.sites.push({type,x:best.x,y:best.y,prog:0,need:d.t,workers:0});cvOcc();cvReveal();return true;}
 let cvCleanT=0;
@@ -3774,11 +3774,11 @@ function cvAdvance(d){if(!CV)return;d=Math.min(d,12);const sub=d>3?.5:.2,n=Math.
    Four more tribes of Brycens live in the forest around yours, each in its own colour. You meet one when your explorers reach its camp.
    After that it can get friendlier (it may offer an ALLIANCE: trade caravans, shared vision, help against raids) or cooler (it may DECLARE WAR and send raiding parties at your camp).
    You can send gifts, ask for an alliance and pay for peace from the TRIBES tab on the bottom screen; AUTO also handles diplomacy for you. */
-const CV_TRIBES=[
-  {id:0,n:'BLUE',c1:'#3a96ff',c2:'#2a62c8',x:13,y:14,mood:52,agg:.15},
-  {id:1,n:'PURPLE',c1:'#b87cff',c2:'#7c3fc8',x:44,y:12,mood:14,agg:.4},
-  {id:2,n:'RED',c1:'#ff4a4a',c2:'#b02020',x:12,y:43,mood:-48,agg:.9},
-  {id:3,n:'TEAL',c1:'#34e6c6',c2:'#1d9a88',x:45,y:45,mood:4,agg:.55}];
+const CV_TRIBES=[   // positions scaled 2.5x along with the map, so each tribe sits in the same relative spot on the bigger world
+  {id:0,n:'BLUE',c1:'#3a96ff',c2:'#2a62c8',x:33,y:35,mood:52,agg:.15},
+  {id:1,n:'PURPLE',c1:'#b87cff',c2:'#7c3fc8',x:110,y:30,mood:14,agg:.4},
+  {id:2,n:'RED',c1:'#ff4a4a',c2:'#b02020',x:30,y:108,mood:-48,agg:.9},
+  {id:3,n:'TEAL',c1:'#34e6c6',c2:'#1d9a88',x:113,y:113,mood:4,agg:.55}];
 const cvCl=(v,a,b)=>Math.max(a,Math.min(b,v));
 function cvRgba(h,a){const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
 function cvTint(src,col,a){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return c;}
@@ -3788,9 +3788,9 @@ function cvTribesInit(carve){const r=cvRng(((CV.seed|0)^0x51ed)||77),T=CV.trees;
   CV.tr.forEach(t=>{
     if(carve){   // a clearing for the camp and a thin trail through the forest towards it
       for(let y=-5;y<=5;y++)for(let x=-5;x<=5;x++){const tx=t.x+x,ty=t.y+y;if(tx<2||ty<2||tx>=CV_W-2||ty>=CV_H-2||Math.hypot(x,y)>4.6)continue;const k=cvIdx(tx,ty);T[k]=0;if(CV.sap)CV.sap[k]=0;}
-      const steps=Math.max(1,Math.hypot(t.x-28,t.y-28)|0);
-      for(let s=0;s<=steps;s++){const f=s/steps,x=Math.round(28+(t.x-28)*f+Math.sin(f*6+t.i)*2),y=Math.round(28+(t.y-28)*f+Math.cos(f*5+t.i)*2);
-        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const tx=x+dx,ty=y+dy;if(tx<2||ty<2||tx>=CV_W-2||ty>=CV_H-2||Math.hypot(tx-28,ty-28)<7)continue;if(r()<.9)T[cvIdx(tx,ty)]=0;}}}
+      const hcx=CV_W/2,hcy=CV_H/2,steps=Math.max(1,Math.hypot(t.x-hcx,t.y-hcy)|0);
+      for(let s=0;s<=steps;s++){const f=s/steps,x=Math.round(hcx+(t.x-hcx)*f+Math.sin(f*6+t.i)*2),y=Math.round(hcy+(t.y-hcy)*f+Math.cos(f*5+t.i)*2);
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const tx=x+dx,ty=y+dy;if(tx<2||ty<2||tx>=CV_W-2||ty>=CV_H-2||Math.hypot(tx-hcx,ty-hcy)<18)continue;if(r()<.9)T[cvIdx(tx,ty)]=0;}}}
     t.bld=[{type:'fire',x:t.x,y:t.y},{type:'tent',x:t.x-3,y:t.y-3},{type:'tent',x:t.x+2,y:t.y-3},{type:'tent',x:t.x-1,y:t.y+2}];
     const n=3+((r()*3)|0);for(let k=0;k<n;k++)t.ppl.push({x:(t.x+(r()-.5)*5)*16+8,y:(t.y+1+(r()-.5)*4)*16+8,tx:null,ty:null,dir:'f',fr:0,ft:0,cd:r()*3,walk:false});});}
 function cvTrSave(){return(CV.tr||[]).map(t=>({i:t.i,met:t.met,st:t.st,rel:Math.round(t.rel),weary:t.weary,prop:t.prop}));}
@@ -3822,14 +3822,14 @@ function cvAutoDiplo(dt){CV.tr.forEach(t=>{if(!t.met)return;t.acd-=dt;if(t.prop)
 /* --- trade caravans from allies --- */
 function cvCaravan(t){const m=[0,1].map(k=>({x:(t.x+k*.5)*16+8,y:(t.y+1.6)*16+8,dir:'f',fr:0,ft:0}));t.car={m,st:'go'};t.tradeT=55+Math.random()*30;}
 function cvCaravanStep(t,dt){const c=t.car;let near=true;
-  c.m.forEach((p,k)=>{const tx=c.st==='go'?(28+k*.6)*16+8:(t.x+k*.5)*16+8,ty=c.st==='go'?30*16+8:(t.y+1.6)*16+8;if(cvWalk(p,tx,ty,24*dt,dt)>6)near=false;});
+  c.m.forEach((p,k)=>{const tx=c.st==='go'?(CV_W/2+k*.6)*16+8:(t.x+k*.5)*16+8,ty=c.st==='go'?(CV_H/2+2)*16+8:(t.y+1.6)*16+8;if(cvWalk(p,tx,ty,24*dt,dt)>6)near=false;});
   if(near){if(c.st==='go'){const w=18+((Math.random()*26)|0),f=3+((Math.random()*5)|0);CV.wood+=w;CV.food+=f;cvMsg('THE '+t.d.n+' TRIBE TRADED: +'+w+' WOOD +'+f+' FOOD');c.st='back';}else t.car=null;}}
 /* --- raids --- */
 function cvPick(arr){return arr[(Math.random()*arr.length)|0];}
 function cvRaid(t){const n=2+((Math.random()*2)|0)+(t.d.agg>.7?1:0);const m=[];for(let k=0;k<n;k++)m.push({x:(t.x+(k%3-1)*.8)*16+8,y:(t.y+1.7+((k/3)|0)*.8)*16+8,dir:'f',fr:0,ft:0});
   let best=null,bd=1e9;CV.bld.forEach(b=>{const d=Math.hypot(b.x-t.x,b.y-t.y);if(d<bd){bd=d;best=b;}});
   const dd=best?CV_B[best.type]:{w:1,h:1};
-  t.raid={m,st:'march',tt:0,sp:0,tx:(best?best.x+dd.w/2:28)*16,ty:(best?best.y+dd.h/2:28)*16+8,b:best};
+  t.raid={m,st:'march',tt:0,sp:0,tx:(best?best.x+dd.w/2:CV_W/2)*16,ty:(best?best.y+dd.h/2:CV_H/2)*16+8,b:best};
   CV.aid=CV.aid||[];CV.tr.forEach(a=>{if(a.st==='ally'&&a.met)CV.aid.push({a:a.i,R:t.raid,done:false,st:'go',m:[0,1].map(k=>({x:(a.x+k*.6)*16+8,y:(a.y+1.6)*16+8,dir:'f',fr:0,ft:0}))});});
   cvMsg('THE '+t.d.n+' TRIBE IS RAIDING YOUR CAMP!');t.flash=4;}
 function cvDefenseScore(){let al=0;CV.tr.forEach(a=>{if(a.st==='ally')al++;});return CV.people.length*.7+cvCount('tower')*4+al*5;}
@@ -3928,7 +3928,7 @@ function cvTribePanelTick(inn){const P=inn.querySelector('#bs_cv_p');if(!P||!CV)
 function cvSave(){if(!CV)return;try{const a=u=>{let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(48+u[i]);return s;};
   localStorage.setItem(CV_KEY,JSON.stringify({seed:CV.seed,trees:a(CV.trees),seen:a(CV.seen),sapP:(()=>{const o=new Uint8Array(CV.sap.length);for(let i=0;i<o.length;i++)if(CV.sap[i])o[i]=Math.max(1,Math.min(250,Math.round(CV.sapF[i]/CV_SAP_GROW*250)));return a(o);})(),food:CV.food,bld:CV.bld,sites:CV.sites.map(s=>({type:s.type,x:s.x,y:s.y,prog:s.prog,need:s.need,workers:0})),wood:CV.wood,pop:CV.people.length,simT:CV.simT,auto:CV.auto,speed:CV.speed,cam:CV.cam,tr:cvTrSave()}));}catch(e){}}
 function cvLoad(){try{const j=JSON.parse(localStorage.getItem(CV_KEY)||'null');if(!j||!j.trees||j.trees.length!==CV_W*CV_H)return false;const u=s=>{const o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i)-48;return o;};
-  CV={seed:j.seed,trees:u(j.trees),seen:u(j.seen),sap:new Uint8Array(CV_W*CV_H),sapF:new Float32Array(CV_W*CV_H),rq:[],rqS:new Set(),pres:new Set(),food:j.food||0,occ:new Uint8Array(CV_W*CV_H),drop:new Uint8Array(CV_W*CV_H),bld:j.bld,sites:j.sites,people:[],res:new Set(),wood:j.wood,simT:j.simT,grow:0,autoT:0,auto:j.auto!==false,speed:j.speed||1,cam:j.cam||{x:456,y:456,z:2},ev:'',evT:0};
+  CV={seed:j.seed,trees:u(j.trees),seen:u(j.seen),sap:new Uint8Array(CV_W*CV_H),sapF:new Float32Array(CV_W*CV_H),rq:[],rqS:new Set(),pres:new Set(),food:j.food||0,occ:new Uint8Array(CV_W*CV_H),drop:new Uint8Array(CV_W*CV_H),bld:j.bld,sites:j.sites,people:[],res:new Set(),wood:j.wood,simT:j.simT,grow:0,autoT:0,auto:j.auto!==false,speed:j.speed||1,cam:j.cam||{x:CV_W/2*16+8,y:CV_H/2*16+8,z:2},ev:'',evT:0};
   CV.bld.forEach(b=>{b.res=false;if(b.type==='farm'&&b.g==null)b.g=0;});cvTribesInit(true);cvTrLoad(j.tr);CV.tab='build';if(j.sapP){const sp=u(j.sapP);for(let i=0;i<sp.length;i++)if(sp[i]){CV.sap[i]=1;CV.sapF[i]=sp[i]/250*CV_SAP_GROW;}}
   if(j.stump){const st=u(j.stump);for(let i=0;i<st.length;i++)if(st[i]&&!CV.trees[i])cvQueueReplant(i);}   // stumps from an older save are cleared away: they get replanted instead
   cvOcc();for(let i=0;i<(j.pop||5);i++)cvSpawn(i);cvReveal();cvMsg('WELCOME BACK');return true;}catch(e){return false;}}
@@ -3992,7 +3992,7 @@ const CV_PANEL='<style>#bs_cv_p{background:#0c0d0f}.cvb{position:absolute;font:b
  '<div id="cv_pop" style="position:absolute;left:8px;top:160px;width:284px;height:26px;background:#141612;border:2px solid #3b4a3b;font:bold 11px monospace;color:#8a8a90;line-height:26px;text-align:center;letter-spacing:.08em"></div><div id="cv_sub" style="position:absolute;left:8px;top:190px;width:288px;font:bold 9px monospace;color:#9fb89a;text-align:center;white-space:nowrap"></div><div style="position:absolute;left:8px;top:200px;width:288px;font:8px monospace;color:#6f7d6c;white-space:nowrap;overflow:hidden">BRYCENS EXPLORE, CHOP, REPLANT, FARM AND BUILD. DRAG THE TOP SCREEN.</div></div>';
 function bbCvPanelInit(inn){const g=id=>inn.querySelector('#'+id);
   inn.querySelectorAll('.cvb[data-sp]').forEach(b=>b.addEventListener('click',()=>{if(CV)CV.speed=+b.dataset.sp;}));
-  g('cv_zm').addEventListener('click',()=>cvZoom(-1));g('cv_zp').addEventListener('click',()=>cvZoom(1));g('cv_ct').addEventListener('click',()=>{if(CV){CV.cam.x=28*16+8;CV.cam.y=28*16+8;}});
+  g('cv_zm').addEventListener('click',()=>cvZoom(-1));g('cv_zp').addEventListener('click',()=>cvZoom(1));g('cv_ct').addEventListener('click',()=>{if(CV){CV.cam.x=CV_W/2*16+8;CV.cam.y=CV_H/2*16+8;}});
   g('cv_auto').addEventListener('click',()=>{if(CV)CV.auto=!CV.auto;});
   inn.querySelectorAll('.cvc').forEach(b=>{const t=b.dataset.b,cn=b.querySelector('canvas').getContext('2d');cn.imageSmoothingEnabled=false;b._ic=()=>{cn.clearRect(0,0,36,32);if(CVS){const sp=CVS[t],k=Math.min(1,32/sp.height,36/sp.width);cn.drawImage(sp,0,0,sp.width,sp.height,(36-sp.width*k)/2,0,sp.width*k,sp.height*k);}};b.addEventListener('click',()=>{if(CV&&!cvPlace(t))if(CV.wood<CV_B[t].cost)cvMsg('NOT ENOUGH WOOD');});});cvTribePanelInit(inn);}
 function bbCvTick(){const B=BBG;if(!B.bs||!CV)return;const g=B.bs.g;
