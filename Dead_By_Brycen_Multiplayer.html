@@ -6874,6 +6874,49 @@ async function tvPaste(){let t='';try{t=await navigator.clipboard.readText();}ca
 tvPlace=function(){place();if(!WP.on)return;let b=wpEl('tv_paste');
   if(!b&&wpEl('wp_tv')){b=wpEl('wp_fs').cloneNode(false);b.id='tv_paste';b.textContent='PASTE TO TV';b.addEventListener('click',tvPaste);wpEl('wp_tv').after(b);}
   if(b)b.style.display=WP.host&&WP.code?'':'none';};}
+</script>
+<script>
+/* =================== BRYCHAT: the BrycenBoy chat app. In a match or lobby it uses the game's own chat (LCHAT); in the watch party the host relays its own. =================== */
+const BC={log:[],unread:0,scope:'all',sig:'',top:null};
+const bcList=()=>WP.on?BC.log:LCHAT,bcOnline=()=>WP.on?!!WP.code:(NET.mode==='host'||(NET.mode==='client'&&!!NET.hostConn));
+const bcClean=t=>String(t||'').replace(/\s+/g,' ').trim().slice(0,140);
+function bcPush(m,mine){BC.log.push(m);if(BC.log.length>80)BC.log.shift();if(!mine&&!(BBG.wrap&&!BBG.paused&&BBG.app==='brychat'))BC.unread++;}
+function bcRelay(name,text,from){const m={t:'bc',name,text};WP.conns.forEach(c=>wpSend(c,Object.assign({mine:c===from},m)));bcPush({name,text},!from);}
+function bcSend(text){text=bcClean(text);if(!text||!bcOnline())return false;
+  if(WP.on){if(WP.host)bcRelay(myName()||'HOST',text,null);else wpSend(WP.conn,{t:'bc',name:myName()||'BRYCEN',text});return true;}
+  const old=LCHAT_SCOPE;LCHAT_SCOPE=BC.scope;lchatSend(text);LCHAT_SCOPE=old;return true;}
+function bcRender(){const B=BBG,q=B.bs&&B.bs.P.brychat;if(!q||!BC.top)return;const s=(parseFloat(B.wrap.style.width)||512)/512,sy=(parseFloat(B.wrap.style.height)||384)/384;BC.top.style.transform='scale('+s+','+sy+')';
+  const on=bcOnline(),list=on?bcList():[],last=list[list.length-1],sig=[on,WP.on,list.length,last&&(last.id||last.name+last.text),BC.scope].join('|');
+  if(!WP.on){const sc=q.querySelector('#bc_scope');sc.style.display='';sc.textContent=BC.scope==='all'?'TO: EVERYONE':'TO: MY TEAM';}else q.querySelector('#bc_scope').style.display='none';
+  if(sig===BC.sig)return;BC.sig=sig;const box=BC.top.querySelector('#bc_msgs');box.textContent='';
+  if(!list.length){const e=document.createElement('div');e.style.cssText='color:#6a7a94;text-align:center;margin-top:60px';e.textContent=on?'No messages yet. Say hi!':'Join a multiplayer game or watch party to chat.';box.appendChild(e);}
+  list.forEach(m=>{const d=document.createElement('div'),n=document.createElement('b');n.style.color=m.scope==='team'?'#1f8a3a':'#1f6fb8';d.style.cssText='background:#fff;border:1px solid #9fb2c8;border-radius:12px;box-shadow:0 2px 0 #b0c2d8;padding:6px 12px;margin-bottom:7px';n.textContent=m.name+(m.role==='k'?' (KILLER)':'')+(m.scope==='team'?' [TEAM]':'')+': ';d.append(n,document.createTextNode(m.text));box.appendChild(d);});
+  box.scrollTop=box.scrollHeight;}
+function bcPanel(B){const q=document.createElement('div');q.className='bsp';q.style.cssText='position:absolute;left:0;top:0;width:304px;height:206px;background:linear-gradient(#f6f9fd,#c9d8ea);color:#3a4a60;display:none;font:bold 11px monospace';
+  const st='position:absolute;font:bold 13px monospace;letter-spacing:.12em;border:2px solid #fff;cursor:pointer;touch-action:manipulation;',blue='color:#fff;background:linear-gradient(#4db8ff,#1f86d8);border-radius:22px;box-shadow:0 2px 0 #1a5f9a;',white='color:#3a4a60;background:linear-gradient(#fff,#dbe6f2);border-radius:19px;box-shadow:0 2px 0 #8aa0b8,0 0 0 1px #8aa0b8;';
+  const head='<div style="position:absolute;left:0;top:0;width:304px;height:22px;background:linear-gradient(#fff,#dbe6f2);border-bottom:2px solid #9fb2c8;color:#3a4a60;font:bold 11px monospace;letter-spacing:.14em;line-height:22px;text-align:center">BRYCHAT</div>';
+  q.innerHTML=head+'<input id="bc_in" maxlength="140" placeholder="MESSAGE..." autocomplete="off" style="position:absolute;left:10px;top:36px;width:284px;height:40px;box-sizing:border-box;font:14px monospace;padding:0 12px;color:#2a3a50;background:#fff;border:2px solid #9fb2c8;border-radius:12px"><button id="bc_send" style="'+st+blue+'left:10px;top:90px;width:284px;height:44px">SEND</button><button id="bc_scope" style="'+st+white+'left:10px;top:150px;width:284px;height:38px"></button>';
+  const inp=q.querySelector('#bc_in'),send=()=>{if(bcSend(inp.value))inp.value='';};
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')send();});inp.addEventListener('keyup',e=>e.stopPropagation());
+  ['pointerdown','mousedown','touchstart','click'].forEach(n=>q.addEventListener(n,e=>e.stopPropagation()));
+  q.querySelector('#bc_send').addEventListener('click',send);q.querySelector('#bc_scope').addEventListener('click',()=>{BC.scope=BC.scope==='all'?'team':'all';});
+  B.bs.inn.appendChild(q);B.bs.P.brychat=q;}
+function bbLaunchChat(){const B=BBG;if(!B.wrap||B.app==='brychat')return;cvStopWatch();if(!B.bs.P.brychat||!B.bs.P.brychat.isConnected)bcPanel(B);
+  if(!BC.top){const t=BC.top=document.createElement('div');t.style.cssText='position:absolute;left:0;top:0;width:512px;height:384px;transform-origin:0 0;background:linear-gradient(#f6f9fd,#c9d8ea);color:#2a3a50;font:20px monospace';
+    t.innerHTML='<div style="height:46px;line-height:46px;text-align:center;background:linear-gradient(#fff,#dbe6f2);border-bottom:3px solid #9fb2c8;color:#3a4a60;font:bold 22px monospace;letter-spacing:.14em">BRYCHAT</div><div id="bc_msgs" style="position:absolute;left:0;right:0;top:49px;bottom:0;overflow-y:auto;padding:10px 14px;box-sizing:border-box;word-break:break-word;line-height:1.35"></div>';}
+  B.wrap.appendChild(BC.top);B.app='brychat';B.mode='brychat';B.key='';BC.unread=0;BC.sig='';bbShowApp();Object.keys(B.bs.P).forEach(m=>B.bs.P[m].style.display=m==='brychat'?'block':'none');B.bs.g('bs_home').style.display='flex';if(WP.on)bbGamePlace();bcRender();}
+{const show=bbShowApp,sync=bbBsSync,frame=bbBsFrame,home=bbHomeTick,data=wpData,shut=wpClose,wframe=wpFrame;
+bbShowApp=function(){show();const on=BBG.app==='brychat';if(BC.top)BC.top.style.display=on?'block':'none';if(!on&&BBG.bs&&BBG.bs.P.brychat)BBG.bs.P.brychat.style.display='none';};
+bbBsSync=function(){if(BBG.app!=='brychat')sync();};
+bbBsFrame=function(){frame();if(BBG.wrap&&BBG.app==='brychat'){BC.unread=0;bcRender();}};
+bbHomeTick=function(){home();const B=BBG,g=B.bs.g,prev=g('bs_ic_browser')||g('bs_ic_cv');if(!prev)return;let w=g('bs_ic_brychat');
+  if(!w){w=g('bs_ic_cv').cloneNode(false);w.id='bs_ic_brychat';w.innerHTML='<div class="bsic" style="background:linear-gradient(#4db8ff,#1f86d8)"><div style="position:absolute;left:11px;top:14px;width:42px;height:28px;background:#fff;border-radius:10px;color:#1f86d8;font:bold 18px monospace;line-height:20px;text-align:center">...</div><div style="position:absolute;left:18px;top:40px;border:6px solid transparent;border-top-color:#fff;border-left-color:#fff"></div></div><div style="font:bold 9px monospace;text-align:center;color:#2a3a50">BRYCHAT</div>';
+    w.addEventListener('click',()=>{if(BBG.sel==='brychat')bbLaunchChat();else BBG.sel='brychat';});prev.after(w);
+    g('bs_hopen').addEventListener('click',()=>{if(BBG.sel==='brychat')bbLaunchChat();});}
+  w.classList.toggle('sel',B.sel==='brychat');if(B.sel==='brychat'){g('bs_hname').textContent='BRYCHAT';g('bs_hopen').classList.remove('off');}};
+wpData=function(c,d){if(d&&d.t==='bc'){const text=bcClean(d.text);if(!WP.on||!text)return;const name=String(d.name||'BRYCEN').slice(0,14);if(WP.host)bcRelay(name,text,c);else bcPush({name,text},!!d.mine);return;}data(c,d);};
+wpFrame=function(now){wframe(now);const b=wpEl('wp_bb');if(WP.on&&b)b.textContent=BC.unread?'BRYCENBOY ('+BC.unread+' NEW)':'BRYCENBOY';};
+wpClose=function(){shut();BC.log=[];BC.unread=0;BC.sig='';};}
 </script><script>/* belt and braces against double-click / double-tap / pinch zoom */
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
